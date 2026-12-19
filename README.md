@@ -1,0 +1,33 @@
+# rsg-admin
+
+Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **F10** or type `/admin`.
+
+## Features
+- **Dashboard**: online count, uptime, quick tools, recent staff activity.
+- **Players**: live list with search; goto, bring, return, spectate, freeze, heal, revive, kill, message, warn, kick, ban, set job, give or remove money, give or remove items, open or clear inventory.
+- **Tools**: noclip (also `F2`), god mode, invisible, infinite stamina, live coordinates, copy coordinates, teleport (waypoint, coordinates, presets), vehicle spawn, repair, clean, flip, tune, delete.
+- **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer).
+- **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.
+- **Logs**: searchable, paged audit log of every staff action.
+- **Server**: announcements, resource start/stop/restart, world density sliders.
+- 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro (`rsg_locale` convar).
+
+## Install
+1. Put `rsg-admin` in `resources` and add `ensure rsg-admin` after rsg-core, rsg-inventory and oxmysql.
+2. Tables are created automatically. To import manually, run `sql/rsg-admin.sql`.
+3. Needs a current rsg-core (it provides `GetJobs`) and optionally rsg-inventory.
+
+## Permissions
+```
+add_ace group.admin rsg.admin allow   # full access (level 2)
+add_ace group.mod rsg.mod allow       # limited access (level 1)
+add_principal identifier.license:XXXX group.admin
+```
+Per-action levels are in `shared/config.lua` (`Config.Levels`). Staff cannot take punitive actions against staff of equal or higher level.
+
+## Optional
+Set `set rsg_admin_webhook "https://..."` to also send the audit log to a Discord webhook.
+
+## Support
+- https://buymeacoffee.com/rexshack
+- https://rexshack.tebex.store

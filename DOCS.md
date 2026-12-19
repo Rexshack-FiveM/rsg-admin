@@ -1,0 +1,36 @@
+# rsg-admin DOCS
+
+## Overview
+NUI admin panel. The server decides everything: every NUI call goes through a whitelisted server callback that checks the ACE level and the action's level in `Config.Levels`, validates input, applies the action and writes the audit log.
+
+## Dependencies
+rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `SetJob`, `GetJobs`, `Revive`, `SetDensity`), oxmysql, and rsg-inventory for item and inventory features (`Items`, `AddItem`, `RemoveItem`, `ClearInventory`, `ForceOpenInventory`, `AddItemDefinition`, `RemoveItemDefinition`, `ReloadItems`).
+
+## Permissions (ACE)
+- `rsg.admin`: level 2, everything.
+- `rsg.mod`: level 1 (view players, goto, bring, spectate, freeze, heal, revive, message, warn, kick, noclip, invisible, coords, teleport, announce, server info).
+- Level 2 only: kill, ban, set job, money, items, inventory, god mode, stamina, vehicles, resources, density, item editor, bans, logs.
+- With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
+
+## Config (`shared/config.lua`)
+Command, key, noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations`.
+
+## Database
+- `rsg_admin_bans (id, name, identifiers JSON, reason, admin, created, expires)`
+- `rsg_admin_logs (id, admin, license, action, target, details, created)`
+Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pruned after `LogKeepDays`.
+
+## Server callbacks
+`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`.
+
+## Items editor
+Basic fields plus an advanced JSON field for `use`, `weapon`, `container` and other item data. Stack is forced to 1 for weapons and bags, and the cash item cannot be deleted.
+
+## Push-to-talk
+While the panel is open, the control in `Config.PushToTalkControls` stays active so voice keeps working.
+
+## Webhook
+Convar `rsg_admin_webhook` forwards the audit log to a Discord webhook.
+
+## Locales
+`locales/*.json` for en, de, el, es, fr, ja, nl, pl, pt-br, ro; selected by the `rsg_locale` convar.

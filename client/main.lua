@@ -1,0 +1,99 @@
+local labels = LocaleTable()
+local isOpen = false
+Tools = {} -- filled in client/tools.lua
+
+local function notify(msg) exports['rsg-core']:Notify(msg) end
+
+-- Voice chat keeps working while the panel has focus; every other game control is blocked.
+local function setFocus(on)
+    if on then
+        SetNuiFocus(true, true)
+        SetNuiFocusKeepInput(true)
+    else
+        SetNuiFocusKeepInput(false)
+        SetNuiFocus(false, false)
+    end
+end
+
+local function close()
+    if not isOpen then return end
+    isOpen = false
+    setFocus(false)
+    SendNUIMessage({ action = 'hide' })
+end
+
+local function open()
+    if isOpen then return end
+    local res = Callback.await('open')
+    if not res or not res.ok then
+        notify(L(res and res.err or 'err_denied'))
+        return
+    end
+    isOpen = true
+    setFocus(true)
+    res.tools = Tools.state()
+    SendNUIMessage({ action = 'show', labels = labels, data = res })
+end
+
+CreateThread(function()
+    while true do
+        if isOpen then
+            Wait(0)
+            DisableAllControlActions(0)
+            DisableAllControlActions(1)
+            DisableAllControlActions(2)
+            for _, c in ipairs(Config.PushToTalkControls) do
+                EnableControlAction(0, c, true)
+                EnableControlAction(1, c, true)
+                EnableControlAction(2, c, true)
+            end
+        else
+            Wait(500)
+        end
+    end
+end)
+
+RegisterCommand(Config.Command, function() open() end, false)
+if Config.Key ~= '' then RegisterKeyMapping(Config.Command, L('open_panel'), 'keyboard', Config.Key) end
+
+RegisterNUICallback('close', function(_, cb) close() cb({}) end)
+
+-- The panel may only call these server callbacks; the server checks the permission again for every one.
+local FORWARD = {
+    players = true, player = true, act = true, logs = true, bans = true, banId = true, unban = true, items = true, itemSave = true,
+    itemDelete = true, serverinfo = true, announce = true, resources = true, resourceAct = true, density = true, setDensity = true,
+}
+RegisterNUICallback('call', function(data, cb)
+    if type(data) ~= 'table' or not FORWARD[data.name] then return cb({ ok = false, err = 'err_generic' }) end
+    local res = Callback.await(data.name, table.unpack(data.args or {}, 1, tonumber(data.n) or 0))
+    if type(res) ~= 'table' then res = { ok = false, err = 'err_generic' } end
+    if res.close then close() end
+    cb(res)
+end)
+
+local TOOLS = { noclip = true, godmode = true, invisible = true, stamina = true, coords = true, teleport = true, getcoords = true, vehicle = true }
+RegisterNUICallback('tool', function(data, cb)
+    local fn = type(data) == 'table' and TOOLS[data.name] and Tools[data.name]
+    if type(fn) ~= 'function' then return cb({ ok = false, err = 'err_generic' }) end
+    cb(fn(data.value) or { ok = false, err = 'err_generic' })
+end)
+
+-- Spectating needs the panel out of the way.
+RegisterNUICallback('spectate', function(data, cb)
+    local id = math.tointeger(tonumber(data and data.id))
+    local res = id and Callback.await('act', 'spectate', id)
+    if type(res) == 'table' and res.ok then
+        close()
+        Tools.spectate(id, res.x, res.y, res.z)
+    end
+    cb(type(res) == 'table' and res or { ok = false, err = 'err_generic' })
+end)
+
+-- Announcements and warnings show on screen even while the panel is closed.
+RegisterNetEvent('rsg-admin:client:banner', function(text, kind)
+    SendNUIMessage({ action = 'banner', text = text, kind = kind })
+end)
+
+AddEventHandler('onResourceStop', function(name)
+    if name == GetCurrentResourceName() and isOpen then setFocus(false) end
+end)

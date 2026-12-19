@@ -1,0 +1,143 @@
+-- Bans match on every identifier in Config.BanIdentifiers, so a new account on the same machine or license is still refused.
+Bans = { list = {} }
+local fail = Admin.fail
+
+local function wanted(identifier)
+    for _, prefix in ipairs(Config.BanIdentifiers) do
+        if identifier:find('^' .. prefix .. ':') then return true end
+    end
+    return false
+end
+
+local function identifiersOf(src)
+    local out = {}
+    for _, identifier in ipairs(GetPlayerIdentifiers(src)) do
+        if wanted(identifier) then out[#out + 1] = identifier end
+    end
+    return out
+end
+
+function Bans.load()
+    Bans.list = {}
+    Bans.ready = false
+    local rows = MySQL.query.await('SELECT id, name, identifiers, reason, admin, created, expires FROM rsg_admin_bans') or {}
+    for _, row in ipairs(rows) do
+        row.ids = json.decode(row.identifiers) or {}
+        Bans.list[#Bans.list + 1] = row
+    end
+    Bans.ready = true
+end
+
+-- Loaded once the tables exist (see server/main.lua).
+CreateThread(function()
+    while not Admin.dbReady do Wait(100) end
+    Bans.load()
+end)
+
+local function active(ban) return ban.expires == 0 or ban.expires > os.time() end
+
+local function find(ids)
+    for _, ban in ipairs(Bans.list) do
+        if active(ban) then
+            for _, a in ipairs(ban.ids) do
+                for _, b in ipairs(ids) do
+                    if a == b then return ban end
+                end
+            end
+        end
+    end
+end
+
+local function untilText(ban)
+    if ban.expires == 0 then return L('ban_permanent') end
+    return os.date('!%Y-%m-%d %H:%M UTC', ban.expires)
+end
+
+local function insert(name, ids, reason, adminName, hours)
+    local now = os.time()
+    local expires = hours > 0 and now + hours * 3600 or 0
+    local id = MySQL.insert.await('INSERT INTO rsg_admin_bans (name, identifiers, reason, admin, created, expires) VALUES (?, ?, ?, ?, ?, ?)',
+        { name, json.encode(ids), reason, adminName, now, expires })
+    local ban = { id = id, name = name, ids = ids, reason = reason, admin = adminName, created = now, expires = expires }
+    Bans.list[#Bans.list + 1] = ban
+    return ban
+end
+
+-- Bans a connected player and drops them.
+function Bans.add(src, target, reason, hours)
+    local ids = identifiersOf(target)
+    if #ids == 0 then return fail('err_generic') end
+    local ban = insert(GetPlayerName(target) or '?', ids, reason, src == 0 and 'console' or (GetPlayerName(src) or '?'), hours)
+    DropPlayer(target, L('banned', reason, untilText(ban)))
+    return { ok = true, detail = ('%s, %s'):format(reason, hours == 0 and 'permanent' or hours .. 'h') }
+end
+
+AddEventHandler('playerConnecting', function(_, _, deferrals)
+    local src = source
+    deferrals.defer()
+    Wait(0)
+    -- Never let someone in before the bans are loaded (at most about 30 seconds).
+    for _ = 1, 120 do
+        if Bans.ready then break end
+        Wait(250)
+    end
+    local ban = find(identifiersOf(src))
+    if ban then deferrals.done(L('banned', ban.reason, untilText(ban))) else deferrals.done() end
+end)
+
+Admin.reg('bans', 'bans', function(_, search)
+    local needle = type(search) == 'string' and search:lower():sub(1, 60) or ''
+    local out = {}
+    for i = #Bans.list, 1, -1 do
+        local ban = Bans.list[i]
+        local hay = (ban.name .. ' ' .. ban.reason .. ' ' .. table.concat(ban.ids, ' ')):lower()
+        if needle == '' or hay:find(needle, 1, true) then
+            out[#out + 1] = { id = ban.id, name = ban.name, reason = ban.reason, admin = ban.admin, created = ban.created, expires = ban.expires,
+                active = active(ban), identifiers = ban.ids }
+            if #out >= 200 then break end
+        end
+    end
+    return { ok = true, bans = out }
+end)
+
+-- Bans by identifier (for someone who is not online): 'license:abc...' or any other identifier type in Config.BanIdentifiers.
+Admin.reg('banId', 'bans', function(src, identifier, reason, hours, name)
+    identifier = Admin.text(identifier, 120)
+    reason = Admin.text(reason, 200)
+    hours = Admin.int(hours, 0, 24 * 365 * 20)
+    if not identifier or not reason or not hours or not wanted(identifier) or identifier:find('%s') then return fail('err_identifier') end
+    local ban = insert(Admin.text(name, 100) or identifier, { identifier }, reason, GetPlayerName(src) or 'console', hours)
+    Admin.log(src, 'banid', identifier, reason)
+    -- Kick them if they happen to be online now.
+    for _, id in ipairs(GetPlayers()) do
+        for _, have in ipairs(identifiersOf(tonumber(id))) do
+            if have == identifier then DropPlayer(tonumber(id), L('banned', reason, untilText(ban))) break end
+        end
+    end
+    return { ok = true }
+end)
+
+Admin.reg('unban', 'bans', function(src, id)
+    id = Admin.int(id, 1, 2000000000)
+    for i, ban in ipairs(Bans.list) do
+        if ban.id == id then
+            MySQL.update.await('DELETE FROM rsg_admin_bans WHERE id = ?', { id })
+            table.remove(Bans.list, i)
+            Admin.log(src, 'unban', ban.name, ban.reason)
+            return { ok = true }
+        end
+    end
+    return fail('err_generic')
+end)
+
+Admin.reg('logs', 'logs', function(_, search, page)
+    local needle = type(search) == 'string' and search:sub(1, 60) or ''
+    page = Admin.int(page, 0, 100000) or 0
+    local like = '%' .. needle:gsub('[%%_\\]', '\\%0') .. '%'
+    local rows = MySQL.query.await(
+        'SELECT admin, action, target, details, created FROM rsg_admin_logs WHERE ? = \'\' OR admin LIKE ? OR action LIKE ? OR target LIKE ? OR details LIKE ? ORDER BY id DESC LIMIT 101 OFFSET ?',
+        { needle, like, like, like, like, page * 100 }) or {}
+    local more = #rows > 100
+    if more then rows[101] = nil end
+    return { ok = true, logs = rows, more = more }
+end)
