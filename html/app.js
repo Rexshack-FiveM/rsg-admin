@@ -106,7 +106,32 @@ const TABS = [
   ['dashboard', () => true], ['players', () => can('players')], ['tools', () => true],
   ['items', () => can('items') && S.d.inventory], ['bans', () => can('bans')], ['logs', () => can('logs')], ['server', () => can('serverinfo') || can('resources') || can('announce')],
 ]
-const ICONS = { dashboard: '▦', players: '👥', tools: '🛠', items: '🎒', bans: '⛔', logs: '📜', server: '🖥' }
+// Stroke icons (24x24). Built with createElementNS so no HTML is ever parsed.
+const PATHS = {
+  dashboard: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
+  players: ['M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2', 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M21 21v-2a4 4 0 0 0-3-3.9', 'M16 3.1a4 4 0 0 1 0 7.8'],
+  tools: ['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z'],
+  items: ['M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z', 'M3.3 7 12 12l8.7-5', 'M12 22V12'],
+  bans: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M4.9 4.9l14.2 14.2'],
+  logs: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h8'],
+  server: ['M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M4 14h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z', 'M7 6.5h.01', 'M7 17.5h.01'],
+  close: ['M18 6 6 18', 'M6 6l12 12'],
+  shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
+  clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
+  box: ['M12 2l9 5v10l-9 5-9-5V7z'],
+  user: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
+}
+function icon(name, size = 18) {
+  const ns = 'http://www.w3.org/2000/svg'
+  const svg = document.createElementNS(ns, 'svg')
+  for (const [k, v] of Object.entries({ viewBox: '0 0 24 24', width: size, height: size, fill: 'none', stroke: 'currentColor', 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', class: 'ico' })) svg.setAttribute(k, v)
+  for (const d of PATHS[name] || []) {
+    const p = document.createElementNS(ns, 'path')
+    p.setAttribute('d', d)
+    svg.append(p)
+  }
+  return svg
+}
 
 function render() {
   const token = ++renderToken
@@ -115,11 +140,12 @@ function render() {
   content = h('div', { class: 'content' })
   root.replaceChildren(
     h('nav', { class: 'side' },
-      h('div', { class: 'brand' }, h('div', { class: 'logo', text: '⚙' }), h('span', { text: 'RSG Admin' })),
-      tabs.map(([k]) => h('button', { class: k === S.tab ? 'nav on' : 'nav', onclick: () => { S.tab = k; render() } }, h('span', { text: ICONS[k] }), h('span', { text: t('tab_' + k) }))),
-      h('div', { class: 'me' }, h('b', { text: S.d.self.name }), `${t('staff_level')}: ${t(S.d.level >= 2 ? 'level_admin' : 'level_mod')}`)),
+      h('div', { class: 'brand' }, h('div', { class: 'logo' }, icon('shield', 18)), h('div', {}, h('div', { class: 'name', text: 'RSG Admin' }), h('div', { class: 'sub', text: 'Control panel' }))),
+      h('div', { class: 'navs' }, tabs.map(([k]) => h('button', { class: k === S.tab ? 'nav on' : 'nav', onclick: () => { S.tab = k; render() } }, icon(k), h('span', { text: t('tab_' + k) })))),
+      h('div', { class: 'me' }, h('div', { class: 'avatar', text: (S.d.self.name || '?').slice(0, 1).toUpperCase() }),
+        h('div', { class: 'who' }, h('b', { text: S.d.self.name }), h('span', { class: `badge ${S.d.level >= 2 ? 'admin' : 'mod'}`, text: t(S.d.level >= 2 ? 'level_admin' : 'level_mod') })))),
     h('div', { class: 'main' },
-      h('div', { class: 'top' }, h('h2', { text: t('tab_' + S.tab) }), h('button', { class: 'btn', text: '✕', onclick: () => post('close') })),
+      h('div', { class: 'top' }, h('h2', {}, icon(S.tab, 20), h('span', { text: t('tab_' + S.tab) })), h('button', { class: 'btn icon-btn', title: 'Esc', onclick: () => post('close') }, icon('close', 16))),
       content))
   const views = { dashboard: viewDashboard, players: viewPlayers, tools: viewTools, items: viewItems, bans: viewBans, logs: viewLogs, server: viewServer }
   views[S.tab](content, token)
@@ -141,8 +167,8 @@ async function viewDashboard(box, token) {
   box.replaceChildren()
   if (info?.ok) {
     box.append(h('div', { class: 'grid c4' },
-      stat(t('online'), `${info.players} / ${info.max}`), stat(t('srv_uptime'), fmtUptime(info.uptime)),
-      stat(t('resources_started'), `${info.started} / ${info.resources}`), stat(t('staff_level'), t(S.d.level >= 2 ? 'level_admin' : 'level_mod'))))
+      stat(t('online'), `${info.players} / ${info.max}`, 'players'), stat(t('srv_uptime'), fmtUptime(info.uptime), 'clock'),
+      stat(t('resources_started'), `${info.started} / ${info.resources}`, 'server'), stat(t('staff_level'), t(S.d.level >= 2 ? 'level_admin' : 'level_mod'), 'shield')))
   }
   box.append(h('div', { class: 'card mt' }, h('h3', { text: t('quick_tools') }),
     h('div', { class: 'actions' }, toggleButtons(['noclip', 'invisible', 'godmode', 'coords']))))
@@ -153,7 +179,7 @@ async function viewDashboard(box, token) {
         : h('div', { class: 'empty', text: t('empty') })))
   }
 }
-const stat = (k, v) => h('div', { class: 'stat' }, h('div', { class: 'k', text: k }), h('div', { class: 'v', text: v }))
+const stat = (k, v, ic) => h('div', { class: 'stat' }, h('div', { class: 'si' }, icon(ic || 'box', 20)), h('div', {}, h('div', { class: 'k', text: k }), h('div', { class: 'v', text: v })))
 
 /* ------------------------------------------------------------------ players */
 async function refreshPlayers() {
@@ -169,7 +195,7 @@ function viewPlayers(box) {
   const search = h('input', { placeholder: t('search'), value: S.search, oninput: e => { S.search = e.target.value; renderPlayerList() } })
   listBox = h('div', { class: 'list' })
   detailBox = h('div', { class: 'right' })
-  box.style.padding = '14px'
+  box.style.padding = '18px 20px'
   box.append(h('div', { class: 'split' }, h('div', { class: 'left' }, search, listBox), detailBox))
   renderPlayerList()
   renderDetail()
@@ -182,7 +208,7 @@ function renderPlayerList() {
   const q = S.search.toLowerCase()
   const rows = S.players.filter(p => !q || `${p.id} ${p.name} ${p.char || ''} ${p.citizenid || ''} ${p.job || ''}`.toLowerCase().includes(q))
   listBox.replaceChildren(...rows.map(p => h('div', { class: p.id === S.sel ? 'item on' : 'item', onclick: () => { S.sel = p.id; S.detail = null; renderPlayerList(); renderDetail(); loadDetail(p.id) } },
-    h('div', { class: 't' }, h('span', { text: `[${p.id}] ${p.name}` }), p.staff ? h('span', { class: `badge ${p.staff >= 2 ? 'admin' : 'mod'}`, text: t(p.staff >= 2 ? 'level_admin' : 'level_mod') }) : null),
+    h('div', { class: 't' }, h('span', { class: 'pname' }, h('span', { class: 'avatar sm', text: (p.name || '?').slice(0, 1).toUpperCase() }), h('span', { text: p.name }), h('span', { class: 'pid', text: p.id })), p.staff ? h('span', { class: `badge ${p.staff >= 2 ? 'admin' : 'mod'}`, text: t(p.staff >= 2 ? 'level_admin' : 'level_mod') }) : null),
     h('div', { class: 's', text: p.char ? `${p.char.trim()} · ${p.job || ''}` : t('no_character') }))))
   if (!rows.length) listBox.append(h('div', { class: 'empty', text: t('empty') }))
 }
