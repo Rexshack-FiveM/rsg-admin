@@ -265,5 +265,10 @@
   "ac_when": "Heure",
   "ac_none": "Rien pour l'instant",
   "ac_hint": "Le staff n'est jamais contrôlé. Les avertissements s'estompent avec le temps.",
-  "err_no_anticheat": "rsg-anticheat n'est pas démarré"
+  "err_no_anticheat": "rsg-anticheat n'est pas démarré",
+  "job_mode_set": "Définir comme métier actif",
+  "job_mode_add": "Ajouter comme métier supplémentaire",
+  "job_mode_remove": "Retirer le métier",
+  "err_maxjobs": "Le joueur a déjà le maximum de métiers autorisé",
+  "err_job_not_held": "Le joueur n'a pas ce métier"
 }

@@ -208,9 +208,16 @@ ACT.setjob = function(src, id, data, d)
     if not d then return fail('err_nochar') end
     local name, grade = data and data.job, Admin.int(data and data.grade, 0, 1000)
     local job = type(name) == 'string' and (core:GetJobs() or {})[name]
+    local mode = data and data.mode or 'set'
+    if mode == 'remove' then
+        if type(name) ~= 'string' or not core:RemoveJob(id, name) then return fail('err_job_not_held') end
+        return { ok = true, detail = 'remove ' .. name }
+    end
     if not job or not grade or not job.grades[grade] then return fail('err_job') end
-    if not core:SetJob(id, name, grade) then return fail('err_job') end
-    return { ok = true, detail = ('%s %d'):format(name, grade) }
+    local ok
+    if mode == 'add' then ok = core:AddJob(id, name, grade) else ok = core:SetJob(id, name, grade) end
+    if not ok then return fail(core:JobLimitReached(id, name) and 'err_maxjobs' or 'err_job') end
+    return { ok = true, detail = ('%s %s %d'):format(mode, name, grade) }
 end
 
 ACT.money = function(src, id, data, d)

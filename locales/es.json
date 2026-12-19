@@ -265,5 +265,10 @@
   "ac_when": "Hora",
   "ac_none": "Aún nada",
   "ac_hint": "El personal nunca es comprobado. Las sanciones se reducen con el tiempo.",
-  "err_no_anticheat": "rsg-anticheat no está en ejecución"
+  "err_no_anticheat": "rsg-anticheat no está en ejecución",
+  "job_mode_set": "Establecer como trabajo activo",
+  "job_mode_add": "Añadir como trabajo extra",
+  "job_mode_remove": "Quitar trabajo",
+  "err_maxjobs": "El jugador ya tiene el máximo de trabajos permitido",
+  "err_job_not_held": "El jugador no tiene ese trabajo"
 }

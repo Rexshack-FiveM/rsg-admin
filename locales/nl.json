@@ -265,5 +265,10 @@
   "ac_when": "Tijd",
   "ac_none": "Nog niets",
   "ac_hint": "Staff wordt nooit gecontroleerd. Waarschuwingen verdwijnen na verloop van tijd.",
-  "err_no_anticheat": "rsg-anticheat draait niet"
+  "err_no_anticheat": "rsg-anticheat draait niet",
+  "job_mode_set": "Instellen als actieve baan",
+  "job_mode_add": "Toevoegen als extra baan",
+  "job_mode_remove": "Baan verwijderen",
+  "err_maxjobs": "De speler heeft al het maximum aantal banen",
+  "err_job_not_held": "De speler heeft die baan niet"
 }

@@ -265,5 +265,10 @@
   "ac_when": "Time",
   "ac_none": "Nothing yet",
   "ac_hint": "Staff are never checked. Strikes fade over time.",
-  "err_no_anticheat": "rsg-anticheat is not running"
+  "err_no_anticheat": "rsg-anticheat is not running",
+  "job_mode_set": "Set as working job",
+  "job_mode_add": "Add as extra job",
+  "job_mode_remove": "Remove job",
+  "err_maxjobs": "The player already holds the most jobs allowed",
+  "err_job_not_held": "The player does not hold that job"
 }

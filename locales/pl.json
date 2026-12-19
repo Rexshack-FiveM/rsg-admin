@@ -265,5 +265,10 @@
   "ac_when": "Czas",
   "ac_none": "Jeszcze nic",
   "ac_hint": "Personel nigdy nie jest sprawdzany. Ostrzeżenia z czasem wygasają.",
-  "err_no_anticheat": "rsg-anticheat nie działa"
+  "err_no_anticheat": "rsg-anticheat nie działa",
+  "job_mode_set": "Ustaw jako aktywną pracę",
+  "job_mode_add": "Dodaj jako dodatkową pracę",
+  "job_mode_remove": "Usuń pracę",
+  "err_maxjobs": "Gracz ma już maksymalną liczbę prac",
+  "err_job_not_held": "Gracz nie ma tej pracy"
 }

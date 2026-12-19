@@ -265,5 +265,10 @@
   "ac_when": "時刻",
   "ac_none": "まだありません",
   "ac_hint": "スタッフはチェックされません。警告は時間とともに減ります。",
-  "err_no_anticheat": "rsg-anticheat が動作していません"
+  "err_no_anticheat": "rsg-anticheat が動作していません",
+  "job_mode_set": "現在の仕事に設定",
+  "job_mode_add": "追加の仕事として付与",
+  "job_mode_remove": "仕事を削除",
+  "err_maxjobs": "このプレイヤーは上限数の仕事を持っています",
+  "err_job_not_held": "このプレイヤーはその仕事を持っていません"
 }

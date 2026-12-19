@@ -285,9 +285,10 @@ function jobModal(p) {
   const refill = (value, inputs) => inputs.grade.replaceChildren(...gradeOptions(value).map(o => h('option', { value: o.value, text: o.label })))
   const first = p.job_name && jobs.some(j => j.name === p.job_name) ? p.job_name : jobs[0]?.name
   const m = modal({ title: `${t('act_setjob')}: ${p.name}`,
-    fields: [{ key: 'job', label: t('job'), type: 'select', options: jobs.map(j => ({ value: j.name, label: `${j.label} (${j.name})` })), value: first, onChange: refill },
+    fields: [{ key: 'mode', label: t('mode'), type: 'select', options: [{ value: 'set', label: t('job_mode_set') }, { value: 'add', label: t('job_mode_add') }, { value: 'remove', label: t('job_mode_remove') }] },
+      { key: 'job', label: t('job'), type: 'select', options: jobs.map(j => ({ value: j.name, label: `${j.label} (${j.name})` })), value: first, onChange: refill },
       { key: 'grade', label: t('grade'), type: 'select', options: gradeOptions(first) }],
-    onSubmit: async v => { const r = await call('act', 'setjob', p.id, { job: v.job, grade: Number(v.grade) }); if (r.ok) { report(r); loadDetail(p.id, true) } return r } })
+    onSubmit: async v => { const r = await call('act', 'setjob', p.id, { mode: v.mode, job: v.job, grade: Number(v.grade) }); if (r.ok) { report(r); loadDetail(p.id, true) } return r } })
   m.inputs.grade.value = String(p.grade ?? 0)
 }
 function moneyModal(p) {

@@ -265,5 +265,10 @@
   "ac_when": "Zeit",
   "ac_none": "Noch nichts",
   "ac_hint": "Team-Mitglieder werden nie geprüft. Verwarnungen verfallen mit der Zeit.",
-  "err_no_anticheat": "rsg-anticheat läuft nicht"
+  "err_no_anticheat": "rsg-anticheat läuft nicht",
+  "job_mode_set": "Als aktiven Job setzen",
+  "job_mode_add": "Als zusätzlichen Job hinzufügen",
+  "job_mode_remove": "Job entfernen",
+  "err_maxjobs": "Der Spieler hat bereits die maximale Anzahl Jobs",
+  "err_job_not_held": "Der Spieler hat diesen Job nicht"
 }

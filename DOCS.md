@@ -23,6 +23,9 @@ Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pr
 ## Server callbacks
 `act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`.
 
+## Set job modes
+The Set job action has three modes: set as working job (also holds it), add as extra job (rsg-core multi job; refused at the limit) and remove job.
+
 ## Economy tab
 Needs rsg-economy (started) and level 2 (`Config.Levels.economy`). Callbacks: `economy(hours)` (overview and recent ledger), `economySet(key, value)` (price multipliers, taxes, fees, payroll switch) and `economyTreasury(amount, reason)` (add or remove treasury money). Every change is written to the audit log (`economy`, `treasury`) and to the Discord admin channel.
 

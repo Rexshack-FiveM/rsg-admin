@@ -265,5 +265,10 @@
   "ac_when": "Ora",
   "ac_none": "Încă nimic",
   "ac_hint": "Staff-ul nu este verificat niciodată. Avertismentele scad în timp.",
-  "err_no_anticheat": "rsg-anticheat nu rulează"
+  "err_no_anticheat": "rsg-anticheat nu rulează",
+  "job_mode_set": "Setează ca job activ",
+  "job_mode_add": "Adaugă ca job suplimentar",
+  "job_mode_remove": "Elimină jobul",
+  "err_maxjobs": "Jucătorul are deja numărul maxim de joburi",
+  "err_job_not_held": "Jucătorul nu are acest job"
 }

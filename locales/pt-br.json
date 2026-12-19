@@ -265,5 +265,10 @@
   "ac_when": "Hora",
   "ac_none": "Nada ainda",
   "ac_hint": "A equipe nunca é verificada. Os avisos diminuem com o tempo.",
-  "err_no_anticheat": "O rsg-anticheat não está em execução"
+  "err_no_anticheat": "O rsg-anticheat não está em execução",
+  "job_mode_set": "Definir como emprego ativo",
+  "job_mode_add": "Adicionar como emprego extra",
+  "job_mode_remove": "Remover emprego",
+  "err_maxjobs": "O jogador já tem o máximo de empregos permitido",
+  "err_job_not_held": "O jogador não tem esse emprego"
 }
