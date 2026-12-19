@@ -27,7 +27,7 @@ add_principal identifier.license:XXXX group.admin
 Per-action levels are in `shared/config.lua` (`Config.Levels`). Staff cannot take punitive actions against staff of equal or higher level.
 
 ## Optional
-Set `set rsg_admin_webhook "https://..."` to also send the audit log to a Discord webhook.
+Set `set rsg_webhook_admin "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) to also send the audit log to Discord.
 
 ## Support
 - https://buymeacoffee.com/rexshack

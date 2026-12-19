@@ -32,7 +32,7 @@ Basic fields plus an advanced JSON field for `use`, `weapon`, `container` and ot
 While the panel is open, the control in `Config.PushToTalkControls` stays active so voice keeps working.
 
 ## Webhook
-Convar `rsg_admin_webhook` forwards the audit log to a Discord webhook.
+Every audit log entry is also sent to Discord through the shared webhook system of rsg-core, channel `admin`: `set rsg_webhook_admin "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`; the old `rsg_admin_webhook` still works). Each entry shows the admin (with character, Discord mention, license and position), the action, the target and the details. `Config.WebhookLevels` sets the colour of each action: bans are alerts (they ping `rsg_webhook_role` if set), kicks, kills and deletions are warnings. Use `/webhooktest admin` to check it.
 
 ## Locales
 `locales/*.json` for en, de, el, es, fr, ja, nl, pl, pt-br, ro; selected by the `rsg_locale` convar.

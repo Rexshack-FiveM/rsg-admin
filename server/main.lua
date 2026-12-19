@@ -1,5 +1,4 @@
 local core = exports['rsg-core']
-local webhook = GetConvar('rsg_admin_webhook', '')
 local startedAt = os.time()
 local returns, frozen = {}, {} -- src -> where to send them back; src -> frozen (cleared on drop: Enhanced reuses server IDs)
 
@@ -56,10 +55,12 @@ function Admin.log(src, action, target, details)
     target, details = tostring(target or ''):sub(1, 120), tostring(details or ''):sub(1, 500)
     MySQL.insert('INSERT INTO rsg_admin_logs (admin, license, action, target, details, created) VALUES (?, ?, ?, ?, ?, ?)',
         { name, src == 0 and 'console' or license(src), action, target, details, os.time() })
-    if webhook ~= '' then
-        local text = ('**%s** `%s` %s %s'):format(name, action, target, details):sub(1, 1900)
-        PerformHttpRequest(webhook, function() end, 'POST', json.encode({ username = 'rsg-admin', content = text, allowed_mentions = { parse = {} } }), { ['Content-Type'] = 'application/json' })
-    end
+    local level = Config.WebhookLevels[action] or Config.WebhookLevels[action:match('^(%w+):')] or 'admin'
+    exports['rsg-core']:Log('admin', action, {
+        src = src > 0 and src or nil, title = 'Admin action: ' .. action, level = level,
+        text = src == 0 and 'Run from the server console.' or nil,
+        fields = { { name = 'Action', value = action }, { name = 'Target', value = target ~= '' and target or '-' }, { name = 'Details', value = details ~= '' and details or '-', inline = false } },
+    })
 end
 
 function Admin.who(id) return ('%s (%d)'):format(GetPlayerName(id) or '?', id) end

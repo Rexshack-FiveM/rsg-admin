@@ -47,3 +47,10 @@ Config.Locations = {
     { label = 'Sandy Shores', coords = vector3(1853.0, 3687.0, 34.27) },
     { label = 'Paleto Bay', coords = vector3(-275.0, 6635.0, 7.5) },
 }
+
+-- Discord log (rsg-core webhook channel "admin"): the colour of each action. 'alert' also pings rsg_webhook_role.
+-- Anything not listed is 'admin' (purple). Use Config.Webhooks.Disabled in rsg-core to silence an action, for example ['admin:coords'].
+Config.WebhookLevels = {
+    ban = 'alert', banid = 'alert', unban = 'warn', kick = 'warn', kill = 'warn', clearinv = 'warn', removeitem = 'warn',
+    itemdelete = 'warn', resource = 'warn', announce = 'info', density = 'info', warn = 'warn',
+}
