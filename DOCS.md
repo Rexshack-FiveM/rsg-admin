@@ -13,7 +13,7 @@ rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `SetJob`, `GetJobs`, 
 - With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
 
 ## Config (`shared/config.lua`)
-Command, key, noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations`.
+Command, key, `DeleteVehicleCommand` (`/dv`, level 2, logged as `tool:vehicle`), noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations`.
 
 ## Database
 - `rsg_admin_bans (id, name, identifiers JSON, reason, admin, created, expires)`

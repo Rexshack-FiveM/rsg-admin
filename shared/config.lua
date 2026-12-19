@@ -2,6 +2,7 @@ Config = {}
 
 Config.Command = 'admin' -- opens the panel (anyone without the permission is refused by the server)
 Config.Key = 'F10' -- default key, rebindable in the game's key settings ('' = no key)
+Config.DeleteVehicleCommand = 'dv' -- deletes the vehicle you are sitting in; needs the 'vehicle' permission ('' = no command)
 Config.NoclipKey = 'F2' -- toggles noclip for staff allowed to use it ('' = no key)
 Config.SpectateStopControl = 177 -- BACKSPACE: stops spectating
 Config.PushToTalkControls = { 249 } -- controls left enabled while the panel is open, so voice chat keeps working

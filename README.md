@@ -5,6 +5,7 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 ## Features
 - **Dashboard**: online count, uptime, quick tools, recent staff activity.
 - **Players**: live list with search; goto, bring, return, spectate, freeze, heal, revive, kill, message, warn, kick, ban, set job, give or remove money, give or remove items, open or clear inventory.
+- `/dv` deletes the vehicle you are sitting in (needs the vehicle permission; rename or disable it with `Config.DeleteVehicleCommand`).
 - **Tools**: noclip (also `F2`), god mode, invisible, infinite stamina, live coordinates, copy coordinates, teleport (waypoint, coordinates, presets), vehicle spawn, repair, clean, flip, tune, delete.
 - **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer).
 - **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.

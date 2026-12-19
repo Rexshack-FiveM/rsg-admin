@@ -197,6 +197,16 @@ if Config.NoclipKey ~= '' then
     RegisterKeyMapping('adminnoclip', L('noclip'), 'keyboard', Config.NoclipKey)
 end
 
+-- /dv: deletes the vehicle you are sitting in (any seat). The server still checks the 'vehicle' permission.
+if Config.DeleteVehicleCommand ~= '' then
+    RegisterCommand(Config.DeleteVehicleCommand, function()
+        local ped = PlayerPedId()
+        if GetVehiclePedIsIn(ped, false) == 0 then return exports['rsg-core']:Notify(L('err_no_vehicle')) end
+        local res = Tools.vehicle({ op = 'delete' })
+        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied')) end
+    end, false)
+end
+
 ---------------------------------------------------------------- spectate
 function Tools.stopSpectate()
     if not spec then return end
