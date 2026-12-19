@@ -58,7 +58,7 @@ function Admin.log(src, action, target, details)
         { name, src == 0 and 'console' or license(src), action, target, details, os.time() })
     if webhook ~= '' then
         local text = ('**%s** `%s` %s %s'):format(name, action, target, details):sub(1, 1900)
-        PerformHttpRequest(webhook, function() end, 'POST', json.encode({ username = 'rsg-admin', content = text }), { ['Content-Type'] = 'application/json' })
+        PerformHttpRequest(webhook, function() end, 'POST', json.encode({ username = 'rsg-admin', content = text, allowed_mentions = { parse = {} } }), { ['Content-Type'] = 'application/json' })
     end
 end
 
@@ -70,6 +70,7 @@ local function resolve(src, id, punitive, needChar)
     id = Admin.int(id, 1, 65535)
     if not id or not GetPlayerName(id) then return nil, 'err_player' end
     if punitive and Config.ProtectAdmins and id ~= src and level(id) >= level(src) then return nil, 'err_protected' end
+    if punitive == 'self' and id == src then return nil, 'err_self' end
     local d = core:GetPlayerData(id)
     if needChar and not d then return nil, 'err_nochar' end
     return id, d
@@ -245,7 +246,7 @@ ACT.clearinv = function(src, id)
 end
 
 -- Actions that must not be used on other staff.
-local PUNITIVE = { kick = true, ban = true, kill = true, freeze = true, clearinv = true, inventory = true, removeitem = true, warn = true, ['bring'] = true }
+local PUNITIVE = { kick = 'self', ban = 'self', kill = true, freeze = true, clearinv = true, inventory = true, removeitem = true, warn = true, ['bring'] = true }
 -- Actions that need a logged in character.
 local NEEDS_CHAR = { heal = false, revive = true, setjob = true, money = true, giveitem = true, removeitem = true, inventory = true, clearinv = true }
 

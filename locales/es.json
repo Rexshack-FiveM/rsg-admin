@@ -194,5 +194,7 @@
   "res_stop": "Detener",
   "res_restart": "Reiniciar",
   "banner_announce": "Anuncio del servidor",
-  "banner_warn": "Advertencia del staff"
+  "banner_warn": "Advertencia del staff",
+  "err_item_in_use": "Este objeto está en inventarios guardados",
+  "confirm_item_in_use": "%s está en %s inventarios o personajes guardados. ¿Eliminar la definición igualmente? Los objetos permanecen pero se muestran como desconocidos."
 }

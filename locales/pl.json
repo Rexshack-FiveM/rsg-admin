@@ -194,5 +194,7 @@
   "res_stop": "Zatrzymaj",
   "res_restart": "Restartuj",
   "banner_announce": "Ogłoszenie serwera",
-  "banner_warn": "Ostrzeżenie od administracji"
+  "banner_warn": "Ostrzeżenie od administracji",
+  "err_item_in_use": "Ten przedmiot jest w zapisanych ekwipunkach",
+  "confirm_item_in_use": "%s znajduje się w %s zapisanych ekwipunkach lub postaciach. Usunąć definicję mimo to? Przedmioty zostaną, ale będą widoczne jako nieznane."
 }

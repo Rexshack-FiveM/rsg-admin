@@ -24,7 +24,7 @@ Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pr
 `act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`.
 
 ## Items editor
-Basic fields plus an advanced JSON field for `use`, `weapon`, `container` and other item data. Stack is forced to 1 for weapons and bags, and the cash item cannot be deleted.
+Basic fields plus an advanced JSON field for `use`, `weapon`, `container` and other item data. Stack is forced to 1 for weapons and bags, and the cash item cannot be deleted. Deleting an item that saved inventories or characters still hold asks for a second confirmation, shows how many hold it, and leaves those items in place (shown as unknown).
 
 ## Push-to-talk
 While the panel is open, the control in `Config.PushToTalkControls` stays active so voice keeps working.

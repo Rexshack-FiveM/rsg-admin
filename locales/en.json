@@ -194,5 +194,7 @@
   "res_stop": "Stop",
   "res_restart": "Restart",
   "banner_announce": "Server announcement",
-  "banner_warn": "Warning from staff"
+  "banner_warn": "Warning from staff",
+  "err_item_in_use": "This item is held in saved inventories",
+  "confirm_item_in_use": "%s is held in %s saved inventories or characters. Delete the definition anyway? The items stay but show as unknown."
 }

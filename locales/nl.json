@@ -194,5 +194,7 @@
   "res_stop": "Stoppen",
   "res_restart": "Herstarten",
   "banner_announce": "Serveraankondiging",
-  "banner_warn": "Waarschuwing van staff"
+  "banner_warn": "Waarschuwing van staff",
+  "err_item_in_use": "Dit item zit in opgeslagen inventarissen",
+  "confirm_item_in_use": "%s zit in %s opgeslagen inventarissen of personages. Definitie toch verwijderen? De items blijven bestaan maar worden als onbekend getoond."
 }

@@ -194,5 +194,7 @@
   "res_stop": "Arrêter",
   "res_restart": "Redémarrer",
   "banner_announce": "Annonce du serveur",
-  "banner_warn": "Avertissement du staff"
+  "banner_warn": "Avertissement du staff",
+  "err_item_in_use": "Cet objet est présent dans des inventaires enregistrés",
+  "confirm_item_in_use": "%s est présent dans %s inventaires ou personnages enregistrés. Supprimer quand même la définition ? Les objets restent mais s'affichent comme inconnus."
 }

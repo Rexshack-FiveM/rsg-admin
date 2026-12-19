@@ -53,9 +53,21 @@ Admin.reg('itemSave', 'items', function(src, name, data, isNew)
     return { ok = true }
 end)
 
-Admin.reg('itemDelete', 'items', function(src, name)
+-- Saved inventories and characters that still hold the item (the items would show as unknown after a delete).
+local function holders(name)
+    local like = '%"name":"' .. name:gsub('[%%_\\]', '\\%0') .. '"%'
+    local a = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_stashes WHERE items LIKE ?', { like }) or 0
+    local b = MySQL.scalar.await('SELECT COUNT(*) FROM rsg_characters WHERE data LIKE ?', { like }) or 0
+    return a + b
+end
+
+Admin.reg('itemDelete', 'items', function(src, name, force)
     if not Admin.inventoryRunning() then return fail('err_noinv') end
     if type(name) ~= 'string' then return fail('err_generic') end
+    if force ~= true then
+        local n = holders(name)
+        if n > 0 then return { ok = false, err = 'err_item_in_use', count = n } end
+    end
     local ok, reason = exports['rsg-inventory']:RemoveItemDefinition(name)
     if not ok then return { ok = false, err = 'err_item_invalid', reason = reason } end
     Admin.log(src, 'itemdelete', name, '')

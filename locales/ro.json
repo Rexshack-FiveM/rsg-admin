@@ -194,5 +194,7 @@
   "res_stop": "Oprește",
   "res_restart": "Repornește",
   "banner_announce": "Anunț de server",
-  "banner_warn": "Avertisment din partea staff-ului"
+  "banner_warn": "Avertisment din partea staff-ului",
+  "err_item_in_use": "Acest obiect se află în inventare salvate",
+  "confirm_item_in_use": "%s se află în %s inventare sau personaje salvate. Ștergi totuși definiția? Obiectele rămân, dar apar ca necunoscute."
 }

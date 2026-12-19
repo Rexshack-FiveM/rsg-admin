@@ -342,6 +342,14 @@ async function viewItems(box, token) {
           h('button', { class: 'btn small', text: t('edit'), onclick: () => itemEditor(i) }),
           h('button', { class: 'btn small red', text: t('delete'), onclick: () => confirmBox(t('delete'), t('confirm_item_delete', i.name), async () => {
             const r = await call('itemDelete', i.name)
+            if (!r.ok && r.err === 'err_item_in_use') {
+              setTimeout(() => confirmBox(t('delete'), t('confirm_item_in_use', i.name, r.count), async () => {
+                const forced = await call('itemDelete', i.name, true)
+                if (forced.ok) { report(forced); await loadItems() }
+                return forced
+              }), 0)
+              return { ok: true }
+            }
             if (r.ok) { report(r); await loadItems() }
             return r
           }) })))))))

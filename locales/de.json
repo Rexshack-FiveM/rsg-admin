@@ -194,5 +194,7 @@
   "res_stop": "Stoppen",
   "res_restart": "Neustarten",
   "banner_announce": "Serverankündigung",
-  "banner_warn": "Verwarnung vom Team"
+  "banner_warn": "Verwarnung vom Team",
+  "err_item_in_use": "Dieser Gegenstand liegt in gespeicherten Inventaren",
+  "confirm_item_in_use": "%s liegt in %s gespeicherten Inventaren oder Charakteren. Definition trotzdem löschen? Die Gegenstände bleiben, werden aber als unbekannt angezeigt."
 }

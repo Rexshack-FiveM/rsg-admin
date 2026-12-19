@@ -194,5 +194,7 @@
   "res_stop": "Parar",
   "res_restart": "Reiniciar",
   "banner_announce": "Anúncio do servidor",
-  "banner_warn": "Aviso da equipe"
+  "banner_warn": "Aviso da equipe",
+  "err_item_in_use": "Este item está em inventários salvos",
+  "confirm_item_in_use": "%s está em %s inventários ou personagens salvos. Excluir a definição mesmo assim? Os itens permanecem, mas aparecem como desconhecidos."
 }
