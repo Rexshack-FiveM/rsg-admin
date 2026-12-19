@@ -105,6 +105,7 @@ const confirmBox = (title, text, onYes, danger = true) => modal({ title, text, d
 const TABS = [
   ['dashboard', () => true], ['players', () => can('players')], ['tools', () => true],
   ['items', () => can('items') && S.d.inventory], ['bans', () => can('bans')], ['logs', () => can('logs')], ['server', () => can('serverinfo') || can('resources') || can('announce')],
+  ['economy', () => can('economy')], ['anticheat', () => can('anticheat')],
 ]
 // Stroke icons (24x24). Built with createElementNS so no HTML is ever parsed.
 const PATHS = {
@@ -115,6 +116,8 @@ const PATHS = {
   bans: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M4.9 4.9l14.2 14.2'],
   logs: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h8'],
   server: ['M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M4 14h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z', 'M7 6.5h.01', 'M7 17.5h.01'],
+  economy: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M15 9.5a3 2 0 0 0-3-1.5c-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2a3 2 0 0 1-3-1.5', 'M12 6v2', 'M12 16v2'],
+  anticheat: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', 'M9 12l2 2 4-4'],
   close: ['M18 6 6 18', 'M6 6l12 12'],
   shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
   clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
@@ -147,7 +150,7 @@ function render() {
     h('div', { class: 'main' },
       h('div', { class: 'top' }, h('h2', {}, icon(S.tab, 20), h('span', { text: t('tab_' + S.tab) })), h('button', { class: 'btn icon-btn', title: 'Esc', onclick: () => post('close') }, icon('close', 16))),
       content))
-  const views = { dashboard: viewDashboard, players: viewPlayers, tools: viewTools, items: viewItems, bans: viewBans, logs: viewLogs, server: viewServer }
+  const views = { dashboard: viewDashboard, players: viewPlayers, tools: viewTools, items: viewItems, bans: viewBans, logs: viewLogs, server: viewServer, economy: viewEconomy, anticheat: viewAnticheat }
   views[S.tab](content, token)
 }
 
@@ -574,3 +577,99 @@ document.addEventListener('keydown', e => {
   if (S.modal) S.modal.close()
   else post('close')
 })
+
+async function viewEconomy(box, token) {
+  const res = await call('economy', S.ecoHours || 24)
+  if (token !== renderToken) return
+  if (!res?.ok) return box.append(h('div', { class: 'card', text: errText(res) }))
+  const o = res.overview, st = o.settings, sup = o.supply
+  const net = (o.created.total || 0) - (o.removed.total || 0)
+  box.append(h('div', { class: 'grid c4' },
+    stat(t('eco_supply'), money((sup.cash || 0) + (sup.bank || 0)), 'economy'),
+    stat(t('eco_treasury'), money(st.treasury), 'shield'),
+    stat(t('eco_characters'), String(sup.characters || 0), 'user'),
+    stat(t('eco_net'), (net >= 0 ? '+' : '-') + money(Math.abs(net)), 'clock')))
+  box.append(h('div', { class: 'dim', text: t('eco_supply_hint', money(sup.cash), money(sup.bank)) }))
+
+  const fields = {}
+  const field = (key, label, step, hint) => {
+    const input = h('input', { type: 'number', step, value: st[key] })
+    fields[key] = input
+    return h('div', {}, h('div', { class: 'k', text: label }), input, hint && h('div', { class: 'dim', text: hint }))
+  }
+  const save = async keys => {
+    for (const key of keys) {
+      const value = Number(fields[key].value)
+      if (value === Number(st[key])) continue
+      const r = await call('economySet', key, value)
+      if (!r.ok) { report(r); return }
+      st[key] = value
+    }
+    toast(t('done'), true)
+  }
+  box.append(h('div', { class: 'card' }, h('h3', { text: t('eco_prices') }),
+    h('div', { class: 'grid c4 mt' }, field('multiplier', t('eco_multiplier'), 0.05, t('eco_mult_hint')), field('cat_shop', t('eco_cat_shop'), 0.05), field('cat_fare', t('eco_cat_fare'), 0.05), field('cat_service', t('eco_cat_service'), 0.05)),
+    h('div', { class: 'mt' }, h('button', { class: 'btn primary', text: t('eco_save'), onclick: () => save(['multiplier', 'cat_shop', 'cat_fare', 'cat_service']) }))))
+  box.append(h('div', { class: 'card' }, h('h3', { text: t('eco_taxes') }),
+    h('div', { class: 'grid c4 mt' }, field('tax_sales', t('eco_tax_sales'), 0.5), field('tax_income', t('eco_tax_income'), 0.5), field('fee_transfer', t('eco_fee_transfer'), 0.5), field('fee_withdraw', t('eco_fee_withdraw'), 0.5)),
+    h('div', { class: 'mt' }, h('button', { class: 'btn primary', text: t('eco_save'), onclick: () => save(['tax_sales', 'tax_income', 'fee_transfer', 'fee_withdraw']) }))))
+
+  const payBtn = h('button', { class: 'btn' })
+  const drawPay = () => { payBtn.textContent = t(st.payroll >= 1 ? 'eco_payroll_on' : 'eco_payroll_off'); payBtn.className = 'btn ' + (st.payroll >= 1 ? 'green' : 'red') }
+  drawPay()
+  payBtn.addEventListener('click', async () => {
+    const v = st.payroll >= 1 ? 0 : 1
+    const r = report(await call('economySet', 'payroll', v))
+    if (r.ok) { st.payroll = v; drawPay() }
+  })
+  box.append(h('div', { class: 'card' }, h('h3', { text: t('eco_payroll') }),
+    h('div', { class: 'row' }, payBtn, h('span', { class: 'dim', text: t('eco_payroll_info', st.payrollMode, st.payrollMinutes) }))))
+
+  box.append(h('div', { class: 'card' }, h('h3', { text: t('eco_treasury') }),
+    h('div', { class: 'row' }, h('span', { class: 'grow big', text: money(st.treasury) }),
+      h('button', { class: 'btn', text: t('eco_adjust'), onclick: () => modal({
+        title: t('eco_adjust'), text: t('eco_adjust_hint'), submit: t('confirm'),
+        fields: [{ key: 'amount', label: t('amount'), type: 'number', value: 0 }, { key: 'reason', label: t('eco_reason'), value: '' }],
+        onSubmit: async v => { const r = await call('economyTreasury', Number(v.amount), v.reason); if (r.ok) { toast(t('done'), true); S.tab === 'economy' && render() } return r },
+      }) }))))
+
+  const flows = (title, data) => h('div', { class: 'card' }, h('h3', { text: `${title}: ${money(data.total)}` }),
+    data.rows.length ? h('table', {}, h('tr', {}, [t('eco_source'), t('eco_total'), t('eco_count')].map(x => h('th', { text: x }))),
+      data.rows.map(r => h('tr', {}, h('td', { text: r.reason || r.source || '-' }), h('td', { text: money(r.total) }), h('td', { class: 'dim', text: String(r.count) }))))
+      : h('div', { class: 'dim', text: t('eco_none') }))
+  box.append(h('div', { class: 'grid c2' }, flows(t('eco_created'), o.created), flows(t('eco_removed'), o.removed)))
+
+  const when = ts => { const d = new Date(Number(ts) * 1000); return isNaN(d) ? '' : d.toLocaleString() }
+  box.append(h('div', { class: 'card' }, h('h3', { text: t('eco_recent') }),
+    res.recent.length ? h('table', {}, h('tr', {}, [t('eco_when'), t('eco_account'), t('amount'), t('eco_source'), t('eco_reason')].map(x => h('th', { text: x }))),
+      res.recent.map(r => h('tr', {}, h('td', { class: 'dim', text: when(r.created) }), h('td', { text: r.account }),
+        h('td', { text: (r.kind === 'in' ? '+' : '-') + money(r.amount) }), h('td', { text: r.source || '-' }), h('td', { class: 'dim', text: r.reason || '' }))))
+      : h('div', { class: 'dim', text: t('eco_none') })))
+}
+
+async function viewAnticheat(box, token) {
+  const res = await call('anticheat')
+  if (token !== renderToken) return
+  if (!res?.ok) return box.append(h('div', { class: 'card', text: errText(res) }))
+  box.append(h('div', { class: 'grid c3' }, stat(t('ac_detections'), String(res.stats.detections), 'anticheat'), stat(t('ac_kicks'), String(res.stats.kicks), 'user'), stat(t('ac_bans'), String(res.stats.bans), 'bans')))
+  box.append(h('div', { class: 'dim', text: t('ac_hint') }))
+  const strikes = h('div', { class: 'card' }, h('h3', { text: t('ac_strikes') }))
+  const drawStrikes = () => {
+    strikes.querySelector('.tbl')?.remove()
+    strikes.append(res.strikes.length ? h('table', { class: 'tbl mt' }, h('tr', {}, [t('ac_player'), t('ac_points'), ''].map(x => h('th', { text: x }))),
+      res.strikes.map(p => h('tr', {}, h('td', { text: `${p.name} (${p.id})` }), h('td', { text: String(p.points) }),
+        h('td', {}, h('button', { class: 'btn small', text: t('ac_clear'), onclick: async () => {
+          const r = report(await call('anticheatClear', p.id))
+          if (r.ok) { res.strikes = res.strikes.filter(x => x.id !== p.id); drawStrikes() }
+        } })))))
+      : h('div', { class: 'dim tbl', text: t('ac_none') }))
+  }
+  drawStrikes()
+  box.append(strikes)
+  const when = ts => { const d = new Date(Number(ts) * 1000); return isNaN(d) ? '' : d.toLocaleString() }
+  box.append(h('div', { class: 'card' }, h('h3', { text: t('ac_recent') }),
+    res.recent.length ? h('table', { class: 'mt' }, h('tr', {}, [t('ac_when'), t('ac_player'), t('ac_check'), t('ac_details'), t('ac_points'), t('ac_action')].map(x => h('th', { text: x }))),
+      res.recent.map(r => h('tr', {}, h('td', { class: 'dim', text: when(r.created) }), h('td', { text: r.name }), h('td', { text: r.check_name }), h('td', { class: 'dim', text: r.details }),
+        h('td', { text: String(r.points) }), h('td', {}, h('span', { class: 'badge', text: r.action })))))
+      : h('div', { class: 'dim', text: t('ac_none') })))
+}

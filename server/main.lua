@@ -63,6 +63,11 @@ function Admin.log(src, action, target, details)
     })
 end
 
+-- Tells rsg-anticheat that a player is about to be moved by staff.
+function Admin.grace(id)
+    if GetResourceState('rsg-anticheat') == 'started' then exports['rsg-anticheat']:Grace(id, 10) end
+end
+
 function Admin.who(id) return ('%s (%d)'):format(GetPlayerName(id) or '?', id) end
 
 ---------------------------------------------------------------- helpers
@@ -128,6 +133,7 @@ ACT.bring = function(src, id)
     local c, theirs = coordsOf(src), coordsOf(id)
     if not c or not theirs then return fail('err_player') end
     returns[id] = theirs
+    Admin.grace(id)
     TriggerClientEvent('rsg-admin:client:teleport', id, c.x, c.y, c.z + 0.5)
     return { ok = true }
 end
@@ -136,6 +142,7 @@ ACT['return'] = function(src, id)
     local back = returns[id]
     if not back then return fail('err_no_return') end
     returns[id] = nil
+    Admin.grace(id)
     TriggerClientEvent('rsg-admin:client:teleport', id, back.x, back.y, back.z)
     return { ok = true }
 end
@@ -213,7 +220,7 @@ ACT.money = function(src, id, data, d)
     local mode = data and data.mode
     if (account ~= 'cash' and account ~= 'bank') or not amount or (mode ~= 'add' and mode ~= 'remove') then return fail('err_amount') end
     local ok
-    if mode == 'add' then ok = core:AddMoney(id, account, amount) else ok = core:RemoveMoney(id, account, amount) end
+    if mode == 'add' then ok = core:AddMoney(id, account, amount, 'admin') else ok = core:RemoveMoney(id, account, amount, 'admin') end
     if not ok then return fail('err_funds') end
     return { ok = true, detail = ('%s %s %d'):format(mode, account, amount) }
 end

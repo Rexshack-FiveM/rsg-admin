@@ -23,6 +23,12 @@ Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pr
 ## Server callbacks
 `act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`.
 
+## Economy tab
+Needs rsg-economy (started) and level 2 (`Config.Levels.economy`). Callbacks: `economy(hours)` (overview and recent ledger), `economySet(key, value)` (price multipliers, taxes, fees, payroll switch) and `economyTreasury(amount, reason)` (add or remove treasury money). Every change is written to the audit log (`economy`, `treasury`) and to the Discord admin channel.
+
+## Anti-cheat tab
+Needs rsg-anticheat started and level 2 (`Config.Levels.anticheat`). Callbacks `anticheat` (stats, strikes, recent log) and `anticheatClear(id)`. rsg-admin also exports `BanPlayer(target, reason, hours, by)` for server resources (used by rsg-anticheat) and calls rsg-anticheat's `Grace` before bring and return so staff teleports are not flagged.
+
 ## Items editor
 Every item can have a `category` (letters, digits, `_` or `-`). The editor offers `Config.ItemCategories` and any name already in use, and you can type a new one. Items without one are sorted automatically: weapons, attachments, containers, ammo (named by a weapon's `weapon.ammo`), food, drink, medical, otherwise misc. Categories show as filter buttons above the list.
 

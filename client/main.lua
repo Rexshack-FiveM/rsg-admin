@@ -62,6 +62,7 @@ RegisterNUICallback('close', function(_, cb) close() cb({}) end)
 local FORWARD = {
     players = true, player = true, act = true, logs = true, bans = true, banId = true, unban = true, items = true, itemSave = true,
     itemDelete = true, serverinfo = true, announce = true, resources = true, resourceAct = true, density = true, setDensity = true,
+    economy = true, economySet = true, economyTreasury = true, anticheat = true, anticheatClear = true,
 }
 RegisterNUICallback('call', function(data, cb)
     if type(data) ~= 'table' or not FORWARD[data.name] then return cb({ ok = false, err = 'err_generic' }) end

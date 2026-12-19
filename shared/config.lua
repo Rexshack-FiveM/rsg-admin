@@ -21,7 +21,7 @@ Config.Levels = {
     -- your own tools
     noclip = 1, invisible = 1, coords = 1, teleport = 1, godmode = 2, stamina = 2, vehicle = 2,
     -- server
-    announce = 1, serverinfo = 1, resources = 2, density = 2, items = 2, bans = 2, logs = 2,
+    announce = 1, serverinfo = 1, resources = 2, density = 2, items = 2, bans = 2, logs = 2, economy = 2, anticheat = 2,
 }
 
 Config.MaxMoney = 100000000 -- most money one action may add or remove
@@ -52,5 +52,5 @@ Config.Locations = {
 -- Anything not listed is 'admin' (purple). Use Config.Webhooks.Disabled in rsg-core to silence an action, for example ['admin:coords'].
 Config.WebhookLevels = {
     ban = 'alert', banid = 'alert', unban = 'warn', kick = 'warn', kill = 'warn', clearinv = 'warn', removeitem = 'warn',
-    itemdelete = 'warn', resource = 'warn', announce = 'info', density = 'info', warn = 'warn',
+    itemdelete = 'warn', resource = 'warn', announce = 'info', density = 'info', warn = 'warn', economy = 'warn', anticheat = 'warn', treasury = 'warn',
 }

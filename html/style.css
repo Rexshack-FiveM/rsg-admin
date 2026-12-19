@@ -142,3 +142,4 @@ td .trunc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-s
 #banner .k { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; opacity: .75; font-weight: 600; }
 #banner .m { font-size: 17px; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
 #coords { position: fixed; left: 14px; top: 14px; padding: 7px 12px; border-radius: 8px; background: rgba(11, 14, 20, .78); border: 1px solid var(--line2); font: 13px Consolas, monospace; z-index: 60; }
+.big { font-size: 22px; font-weight: 700; }

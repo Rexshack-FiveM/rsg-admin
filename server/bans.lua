@@ -72,6 +72,19 @@ function Bans.add(src, target, reason, hours)
     return { ok = true, detail = ('%s, %s'):format(reason, hours == 0 and 'permanent' or hours .. 'h') }
 end
 
+-- For other server resources (rsg-anticheat): ban a connected player. Returns true when the ban was written.
+exports('BanPlayer', function(target, reason, hours, by)
+    target = tonumber(target)
+    if not target or not GetPlayerName(target) then return false end
+    local ids = identifiersOf(target)
+    if #ids == 0 then return false end
+    reason, hours = tostring(reason or 'banned'):sub(1, 250), math.max(0, math.tointeger(hours) or 0)
+    local ban = insert(GetPlayerName(target) or '?', ids, reason, tostring(by or 'resource'):sub(1, 100), hours)
+    Admin.log(0, 'ban', GetPlayerName(target) or '?', reason)
+    DropPlayer(target, L('banned', reason, untilText(ban)))
+    return true
+end)
+
 AddEventHandler('playerConnecting', function(_, _, deferrals)
     local src = source
     deferrals.defer()
