@@ -1,5 +1,5 @@
 const root = document.getElementById('app')
-const S = { labels: {}, d: null, tab: 'dashboard', tools: {}, players: [], sel: null, detail: null, search: '', items: null, itemSearch: '',
+const S = { labels: {}, d: null, tab: 'dashboard', tools: {}, players: [], sel: null, detail: null, search: '', items: null, itemSearch: '', itemCategory: '', itemCategories: [],
   bans: [], banSearch: '', logs: [], logSearch: '', logPage: 0, logMore: false, resources: [], resSearch: '', timer: null, modal: null, itemNames: null }
 let content = null
 let renderToken = 0
@@ -65,14 +65,18 @@ function modal({ title, text, fields = [], submit, danger, onSubmit }) {
       input = h('textarea', { rows: f.rows || 4, value: f.value ?? '', placeholder: f.placeholder || '' })
     } else {
       input = h('input', { type: f.type === 'number' ? 'number' : 'text', value: f.value ?? '', placeholder: f.placeholder || '', readOnly: !!f.readonly, maxLength: f.max || 200 })
-      if (f.list) input.setAttribute('list', f.list)
+      if (f.list) {
+        const id = Array.isArray(f.list) ? 'dl_' + f.key : f.list
+        input.setAttribute('list', id)
+        if (Array.isArray(f.list)) body.append(h('datalist', { id }, f.list.map(v => h('option', { value: v, label: f.listLabel ? f.listLabel(v) : v }))))
+      }
       if (f.min !== undefined) input.min = f.min
     }
     inputs[f.key] = input
     body.append(h('label', { text: f.label }), input)
     if (f.hint) body.append(h('div', { class: 'hint', text: f.hint }))
   }
-  if (fields.some(f => f.list) && S.itemNames) {
+  if (fields.some(f => f.list === 'itemlist') && S.itemNames) {
     body.append(h('datalist', { id: 'itemlist' }, S.itemNames.map(n => h('option', { value: n }))))
   }
   body.append(err)
@@ -331,13 +335,21 @@ function viewTools(box) {
 async function viewItems(box, token) {
   const search = h('input', { placeholder: t('search'), value: S.itemSearch, oninput: e => { S.itemSearch = e.target.value; drawItems() } })
   const table = h('div', {})
-  box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, search), h('button', { class: 'btn primary', text: t('item_new'), onclick: () => itemEditor(null) })), table)
+  const chips = h('div', { class: 'row wrap mt' })
+  box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, search), h('button', { class: 'btn primary', text: t('item_new'), onclick: () => itemEditor(null) })), chips, table)
   function drawItems() {
     const q = S.itemSearch.toLowerCase()
-    const rows = (S.items || []).filter(i => !q || `${i.name} ${i.label}`.toLowerCase().includes(q))
+    const all = S.items || []
+    const counts = {}
+    for (const i of all) counts[catOf(i)] = (counts[catOf(i)] || 0) + 1
+    if (S.itemCategory && !counts[S.itemCategory]) S.itemCategory = ''
+    chips.replaceChildren(h('button', { class: S.itemCategory ? 'btn small' : 'btn small on', text: `${t('category_all')} (${all.length})`, onclick: () => { S.itemCategory = ''; drawItems() } }),
+      ...(S.itemCategories || []).filter(c => counts[c]).map(c => h('button', { class: S.itemCategory === c ? 'btn small on' : 'btn small', text: `${catLabel(c)} (${counts[c]})`, onclick: () => { S.itemCategory = c; drawItems() } })))
+    const rows = all.filter(i => (!S.itemCategory || catOf(i) === S.itemCategory) && (!q || `${i.name} ${i.label} ${catLabel(catOf(i))}`.toLowerCase().includes(q)))
+      .sort((a, b) => catOf(a).localeCompare(catOf(b)) || a.name.localeCompare(b.name))
     table.replaceChildren(h('table', { class: 'mt' },
-      h('tr', {}, ['item_name', 'item_label', 'item_weight', 'item_stack', ''].map(k => h('th', { text: k ? t(k) : '' }))),
-      rows.map(i => h('tr', {}, h('td', { text: i.name }), h('td', { text: i.label }), h('td', { text: i.weight }), h('td', { text: i.stack }),
+      h('tr', {}, ['item_name', 'item_label', 'item_category', 'item_weight', 'item_stack', ''].map(k => h('th', { text: k ? t(k) : '' }))),
+      rows.map(i => h('tr', {}, h('td', { text: i.name }), h('td', { text: i.label }), h('td', {}, h('span', { class: i.category ? 'badge' : 'badge dim', text: catLabel(catOf(i)) })), h('td', { text: i.weight }), h('td', { text: i.stack }),
         h('td', { class: 'nowrap' }, h('div', { class: 'row' },
           h('button', { class: 'btn small', text: t('edit'), onclick: () => itemEditor(i) }),
           h('button', { class: 'btn small red', text: t('delete'), onclick: () => confirmBox(t('delete'), t('confirm_item_delete', i.name), async () => {
@@ -360,6 +372,7 @@ async function viewItems(box, token) {
     if (token !== renderToken) return
     if (!r.ok) return table.replaceChildren(h('div', { class: 'empty', text: errText(r) }))
     S.items = r.items
+    S.itemCategories = r.categories || []
     S.itemNames = r.items.map(i => i.name)
     drawItems()
   }
@@ -367,6 +380,9 @@ async function viewItems(box, token) {
   await loadItems()
   S.reloadItems = loadItems
 }
+
+const catOf = i => i.category || i.auto || 'misc'
+const catLabel = c => { const k = 'cat_' + c; const v = t(k); return v === k ? c : v }
 
 function itemEditor(item) {
   const isNew = !item
@@ -376,13 +392,14 @@ function itemEditor(item) {
       { key: 'label', label: t('item_label'), value: item?.label || '', max: 100 },
       { key: 'weight', label: t('item_weight'), type: 'number', value: item?.weight ?? 100, min: 0 },
       { key: 'stack', label: t('item_stack'), type: 'number', value: item?.stack ?? 10, min: 1 },
+      { key: 'category', label: t('item_category'), value: item?.category || '', list: (S.itemCategories || []).map(c => c), listLabel: catLabel, hint: t('item_category_hint') },
       { key: 'description', label: t('item_desc'), value: item?.description || '', max: 1000 },
       { key: 'image', label: t('item_image'), value: item?.image || '', max: 200 },
       { key: 'degrade', label: t('item_degrade'), type: 'number', value: item?.degrade || 0, min: 0 },
       { key: 'advanced', label: t('item_advanced'), type: 'textarea', rows: 9, value: item?.advanced || '', hint: t('item_hint') },
     ],
     onSubmit: async v => {
-      const r = await call('itemSave', v.name.trim(), { label: v.label, weight: v.weight, stack: v.stack, description: v.description, image: v.image, degrade: v.degrade, advanced: v.advanced }, isNew)
+      const r = await call('itemSave', v.name.trim(), { label: v.label, weight: v.weight, stack: v.stack, category: v.category.trim(), description: v.description, image: v.image, degrade: v.degrade, advanced: v.advanced }, isNew)
       if (r.ok) { report(r); if (S.reloadItems) await S.reloadItems() }
       return r
     } })

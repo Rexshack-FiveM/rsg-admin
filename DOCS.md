@@ -24,6 +24,8 @@ Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pr
 `act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`.
 
 ## Items editor
+Every item can have a `category` (letters, digits, `_` or `-`). The editor offers `Config.ItemCategories` and any name already in use, and you can type a new one. Items without one are sorted automatically: weapons, attachments, containers, ammo (named by a weapon's `weapon.ammo`), food, drink, medical, otherwise misc. Categories show as filter buttons above the list.
+
 Basic fields plus an advanced JSON field for `use`, `weapon`, `container` and other item data. Stack is forced to 1 for weapons and bags, and the cash item cannot be deleted. Deleting an item that saved inventories or characters still hold asks for a second confirmation, shows how many hold it, and leaves those items in place (shown as unknown).
 
 ## Push-to-talk

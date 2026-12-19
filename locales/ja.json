@@ -196,5 +196,20 @@
   "banner_announce": "サーバーからのお知らせ",
   "banner_warn": "スタッフからの警告",
   "err_item_in_use": "このアイテムは保存済みのインベントリにあります",
-  "confirm_item_in_use": "%s は保存済みのインベントリまたはキャラクター %s 件にあります。それでも定義を削除しますか？アイテムは残りますが不明と表示されます。"
+  "confirm_item_in_use": "%s は保存済みのインベントリまたはキャラクター %s 件にあります。それでも定義を削除しますか？アイテムは残りますが不明と表示されます。",
+  "item_category": "カテゴリ",
+  "item_category_hint": "選択するか新しい名前を入力（英数字、_、-）。空欄なら自動で分類されます。",
+  "category_all": "すべて",
+  "cat_food": "食べ物",
+  "cat_drink": "飲み物",
+  "cat_medical": "医療",
+  "cat_weapon": "武器",
+  "cat_ammo": "弾薬",
+  "cat_attachment": "アタッチメント",
+  "cat_container": "コンテナ",
+  "cat_tool": "道具",
+  "cat_material": "素材",
+  "cat_clothing": "衣類",
+  "cat_valuable": "貴重品",
+  "cat_misc": "その他"
 }

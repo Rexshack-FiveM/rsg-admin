@@ -196,5 +196,20 @@
   "banner_announce": "Anúncio do servidor",
   "banner_warn": "Aviso da equipe",
   "err_item_in_use": "Este item está em inventários salvos",
-  "confirm_item_in_use": "%s está em %s inventários ou personagens salvos. Excluir a definição mesmo assim? Os itens permanecem, mas aparecem como desconhecidos."
+  "confirm_item_in_use": "%s está em %s inventários ou personagens salvos. Excluir a definição mesmo assim? Os itens permanecem, mas aparecem como desconhecidos.",
+  "item_category": "Categoria",
+  "item_category_hint": "Escolha uma ou digite um novo nome (letras, dígitos, _ ou -). Vazio = classificação automática.",
+  "category_all": "Todos",
+  "cat_food": "Comida",
+  "cat_drink": "Bebida",
+  "cat_medical": "Médico",
+  "cat_weapon": "Armas",
+  "cat_ammo": "Munição",
+  "cat_attachment": "Acessórios",
+  "cat_container": "Contêineres",
+  "cat_tool": "Ferramentas",
+  "cat_material": "Materiais",
+  "cat_clothing": "Roupas",
+  "cat_valuable": "Itens de valor",
+  "cat_misc": "Diversos"
 }

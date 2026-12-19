@@ -10,25 +10,48 @@ local function plain(v)
     return out
 end
 
-local BASE = { label = true, weight = true, stack = true, description = true, image = true, degrade = true }
+local BASE = { category = true, label = true, weight = true, stack = true, description = true, image = true, degrade = true }
+
+-- Items without a category are sorted by what they do.
+local function guess(def, ammo)
+    if def.weapon then return 'weapon' end
+    if def.component then return 'attachment' end
+    if def.container then return 'container' end
+    local use = def.use
+    if use then
+        if use.thirst and not use.hunger then return 'drink' end
+        if use.hunger then return 'food' end
+        if use.health then return 'medical' end
+    end
+    return 'misc'
+end
 
 Admin.reg('items', 'items', function()
     if not Admin.inventoryRunning() then return fail('err_noinv') end
     local ok, items = pcall(function() return exports['rsg-inventory']:Items() end)
     if not ok or type(items) ~= 'table' then return fail('err_noinv') end
-    local out = {}
+    local out, ammo, seen = {}, {}, {}
+    for _, def in pairs(items) do
+        if def.weapon and def.weapon.ammo then ammo[def.weapon.ammo] = true end
+    end
     for name, def in pairs(items) do
         local rest = {}
         for k, v in pairs(def) do
             if not BASE[k] then rest[k] = plain(v) end
         end
         out[#out + 1] = {
-            name = name, label = def.label, weight = def.weight, stack = def.stack, description = def.description, image = def.image,
+            name = name, label = def.label, category = def.category or '', auto = ammo[name] and 'ammo' or guess(def), weight = def.weight, stack = def.stack, description = def.description, image = def.image,
             degrade = def.degrade, advanced = next(rest) and json.encode(rest, { indent = true, sort_keys = true }) or '',
         }
     end
     table.sort(out, function(a, b) return a.name < b.name end)
-    return { ok = true, items = out }
+    local categories = {}
+    for _, c in ipairs(Config.ItemCategories) do categories[#categories + 1] = c seen[c] = true end
+    for _, it in ipairs(out) do
+        local c = it.category ~= '' and it.category or it.auto
+        if not seen[c] then categories[#categories + 1] = c seen[c] = true end
+    end
+    return { ok = true, items = out, categories = categories }
 end)
 
 -- data: { label, weight, stack, description?, image?, degrade?, advanced? (JSON text for use, weapon, container, ...) }
@@ -36,6 +59,7 @@ Admin.reg('itemSave', 'items', function(src, name, data, isNew)
     if not Admin.inventoryRunning() then return fail('err_noinv') end
     if type(name) ~= 'string' or type(data) ~= 'table' then return fail('err_generic') end
     local def = { label = data.label, weight = data.weight, stack = data.stack }
+    if type(data.category) == 'string' and data.category:match('^[%w_%-]+$') and #data.category <= 40 then def.category = data.category:lower() end
     if type(data.description) == 'string' and data.description ~= '' then def.description = data.description end
     if type(data.image) == 'string' and data.image ~= '' then def.image = data.image end
     if type(data.degrade) == 'number' and data.degrade > 0 then def.degrade = data.degrade end

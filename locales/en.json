@@ -196,5 +196,20 @@
   "banner_announce": "Server announcement",
   "banner_warn": "Warning from staff",
   "err_item_in_use": "This item is held in saved inventories",
-  "confirm_item_in_use": "%s is held in %s saved inventories or characters. Delete the definition anyway? The items stay but show as unknown."
+  "confirm_item_in_use": "%s is held in %s saved inventories or characters. Delete the definition anyway? The items stay but show as unknown.",
+  "item_category": "Category",
+  "item_category_hint": "Pick one or type a new name (letters, digits, _ or -). Empty sorts it automatically.",
+  "category_all": "All",
+  "cat_food": "Food",
+  "cat_drink": "Drink",
+  "cat_medical": "Medical",
+  "cat_weapon": "Weapons",
+  "cat_ammo": "Ammo",
+  "cat_attachment": "Attachments",
+  "cat_container": "Containers",
+  "cat_tool": "Tools",
+  "cat_material": "Materials",
+  "cat_clothing": "Clothing",
+  "cat_valuable": "Valuables",
+  "cat_misc": "Misc"
 }

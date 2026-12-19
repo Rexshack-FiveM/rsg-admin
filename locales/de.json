@@ -196,5 +196,20 @@
   "banner_announce": "Serverankündigung",
   "banner_warn": "Verwarnung vom Team",
   "err_item_in_use": "Dieser Gegenstand liegt in gespeicherten Inventaren",
-  "confirm_item_in_use": "%s liegt in %s gespeicherten Inventaren oder Charakteren. Definition trotzdem löschen? Die Gegenstände bleiben, werden aber als unbekannt angezeigt."
+  "confirm_item_in_use": "%s liegt in %s gespeicherten Inventaren oder Charakteren. Definition trotzdem löschen? Die Gegenstände bleiben, werden aber als unbekannt angezeigt.",
+  "item_category": "Kategorie",
+  "item_category_hint": "Wähle eine oder tippe einen neuen Namen (Buchstaben, Ziffern, _ oder -). Leer = automatische Zuordnung.",
+  "category_all": "Alle",
+  "cat_food": "Essen",
+  "cat_drink": "Getränk",
+  "cat_medical": "Medizin",
+  "cat_weapon": "Waffen",
+  "cat_ammo": "Munition",
+  "cat_attachment": "Aufsätze",
+  "cat_container": "Behälter",
+  "cat_tool": "Werkzeuge",
+  "cat_material": "Materialien",
+  "cat_clothing": "Kleidung",
+  "cat_valuable": "Wertsachen",
+  "cat_misc": "Sonstiges"
 }

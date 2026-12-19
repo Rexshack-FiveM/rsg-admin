@@ -196,5 +196,20 @@
   "banner_announce": "Ogłoszenie serwera",
   "banner_warn": "Ostrzeżenie od administracji",
   "err_item_in_use": "Ten przedmiot jest w zapisanych ekwipunkach",
-  "confirm_item_in_use": "%s znajduje się w %s zapisanych ekwipunkach lub postaciach. Usunąć definicję mimo to? Przedmioty zostaną, ale będą widoczne jako nieznane."
+  "confirm_item_in_use": "%s znajduje się w %s zapisanych ekwipunkach lub postaciach. Usunąć definicję mimo to? Przedmioty zostaną, ale będą widoczne jako nieznane.",
+  "item_category": "Kategoria",
+  "item_category_hint": "Wybierz lub wpisz nową nazwę (litery, cyfry, _ lub -). Puste = automatyczne przypisanie.",
+  "category_all": "Wszystkie",
+  "cat_food": "Jedzenie",
+  "cat_drink": "Napoje",
+  "cat_medical": "Medyczne",
+  "cat_weapon": "Broń",
+  "cat_ammo": "Amunicja",
+  "cat_attachment": "Dodatki",
+  "cat_container": "Pojemniki",
+  "cat_tool": "Narzędzia",
+  "cat_material": "Materiały",
+  "cat_clothing": "Odzież",
+  "cat_valuable": "Kosztowności",
+  "cat_misc": "Różne"
 }

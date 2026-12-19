@@ -196,5 +196,20 @@
   "banner_announce": "Anuncio del servidor",
   "banner_warn": "Advertencia del staff",
   "err_item_in_use": "Este objeto está en inventarios guardados",
-  "confirm_item_in_use": "%s está en %s inventarios o personajes guardados. ¿Eliminar la definición igualmente? Los objetos permanecen pero se muestran como desconocidos."
+  "confirm_item_in_use": "%s está en %s inventarios o personajes guardados. ¿Eliminar la definición igualmente? Los objetos permanecen pero se muestran como desconocidos.",
+  "item_category": "Categoría",
+  "item_category_hint": "Elige una o escribe un nombre nuevo (letras, dígitos, _ o -). Vacío = clasificación automática.",
+  "category_all": "Todos",
+  "cat_food": "Comida",
+  "cat_drink": "Bebida",
+  "cat_medical": "Médico",
+  "cat_weapon": "Armas",
+  "cat_ammo": "Munición",
+  "cat_attachment": "Accesorios",
+  "cat_container": "Contenedores",
+  "cat_tool": "Herramientas",
+  "cat_material": "Materiales",
+  "cat_clothing": "Ropa",
+  "cat_valuable": "Objetos de valor",
+  "cat_misc": "Varios"
 }

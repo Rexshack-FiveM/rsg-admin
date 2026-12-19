@@ -196,5 +196,20 @@
   "banner_announce": "Annonce du serveur",
   "banner_warn": "Avertissement du staff",
   "err_item_in_use": "Cet objet est présent dans des inventaires enregistrés",
-  "confirm_item_in_use": "%s est présent dans %s inventaires ou personnages enregistrés. Supprimer quand même la définition ? Les objets restent mais s'affichent comme inconnus."
+  "confirm_item_in_use": "%s est présent dans %s inventaires ou personnages enregistrés. Supprimer quand même la définition ? Les objets restent mais s'affichent comme inconnus.",
+  "item_category": "Catégorie",
+  "item_category_hint": "Choisissez-en une ou saisissez un nouveau nom (lettres, chiffres, _ ou -). Vide = classement automatique.",
+  "category_all": "Tous",
+  "cat_food": "Nourriture",
+  "cat_drink": "Boisson",
+  "cat_medical": "Médical",
+  "cat_weapon": "Armes",
+  "cat_ammo": "Munitions",
+  "cat_attachment": "Accessoires",
+  "cat_container": "Conteneurs",
+  "cat_tool": "Outils",
+  "cat_material": "Matériaux",
+  "cat_clothing": "Vêtements",
+  "cat_valuable": "Objets de valeur",
+  "cat_misc": "Divers"
 }

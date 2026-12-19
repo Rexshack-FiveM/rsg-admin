@@ -196,5 +196,20 @@
   "banner_announce": "Serveraankondiging",
   "banner_warn": "Waarschuwing van staff",
   "err_item_in_use": "Dit item zit in opgeslagen inventarissen",
-  "confirm_item_in_use": "%s zit in %s opgeslagen inventarissen of personages. Definitie toch verwijderen? De items blijven bestaan maar worden als onbekend getoond."
+  "confirm_item_in_use": "%s zit in %s opgeslagen inventarissen of personages. Definitie toch verwijderen? De items blijven bestaan maar worden als onbekend getoond.",
+  "item_category": "Categorie",
+  "item_category_hint": "Kies er een of typ een nieuwe naam (letters, cijfers, _ of -). Leeg = automatisch sorteren.",
+  "category_all": "Alles",
+  "cat_food": "Eten",
+  "cat_drink": "Drinken",
+  "cat_medical": "Medisch",
+  "cat_weapon": "Wapens",
+  "cat_ammo": "Munitie",
+  "cat_attachment": "Opzetstukken",
+  "cat_container": "Containers",
+  "cat_tool": "Gereedschap",
+  "cat_material": "Materialen",
+  "cat_clothing": "Kleding",
+  "cat_valuable": "Waardevolle spullen",
+  "cat_misc": "Overig"
 }

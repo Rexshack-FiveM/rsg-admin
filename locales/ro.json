@@ -196,5 +196,20 @@
   "banner_announce": "Anunț de server",
   "banner_warn": "Avertisment din partea staff-ului",
   "err_item_in_use": "Acest obiect se află în inventare salvate",
-  "confirm_item_in_use": "%s se află în %s inventare sau personaje salvate. Ștergi totuși definiția? Obiectele rămân, dar apar ca necunoscute."
+  "confirm_item_in_use": "%s se află în %s inventare sau personaje salvate. Ștergi totuși definiția? Obiectele rămân, dar apar ca necunoscute.",
+  "item_category": "Categorie",
+  "item_category_hint": "Alege una sau scrie un nume nou (litere, cifre, _ sau -). Gol = sortare automată.",
+  "category_all": "Toate",
+  "cat_food": "Mâncare",
+  "cat_drink": "Băutură",
+  "cat_medical": "Medical",
+  "cat_weapon": "Arme",
+  "cat_ammo": "Muniție",
+  "cat_attachment": "Accesorii",
+  "cat_container": "Containere",
+  "cat_tool": "Unelte",
+  "cat_material": "Materiale",
+  "cat_clothing": "Îmbrăcăminte",
+  "cat_valuable": "Obiecte de valoare",
+  "cat_misc": "Diverse"
 }

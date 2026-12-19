@@ -26,6 +26,8 @@ Config.Levels = {
 
 Config.MaxMoney = 100000000 -- most money one action may add or remove
 Config.MaxItemCount = 10000
+-- Categories offered in the item editor (each also works as a filter). Admins can type any other name; items without one are sorted automatically.
+Config.ItemCategories = { 'food', 'drink', 'medical', 'weapon', 'ammo', 'attachment', 'container', 'tool', 'material', 'clothing', 'valuable', 'misc' }
 Config.ProtectedResources = { 'rsg-admin', 'rsg-core', 'oxmysql' } -- cannot be stopped or restarted from the panel
 Config.BanIdentifiers = { 'license', 'license2', 'discord', 'fivem', 'steam', 'xbl', 'live' } -- what a ban matches on (never the IP)
 Config.LogKeepDays = 90
