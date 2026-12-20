@@ -45,3 +45,6 @@ Every audit log entry is also sent to Discord through the shared webhook system 
 
 ## Locales
 `locales/*.json` for en, de, el, es, fr, ja, nl, pl, pt-br, ro; selected by the `rsg_locale` convar.
+
+## Colour blindness
+Good and bad states use a teal and an orange (and a vermillion for solid buttons with white text) instead of green and red, so they stay apart for red-green colour blindness. State is also shown by a sign, symbol, label or position, not by colour alone.

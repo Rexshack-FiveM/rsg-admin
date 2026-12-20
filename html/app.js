@@ -669,8 +669,8 @@ async function viewEconomy(box, token) {
   if (gs) {
     const fx = gs.flow.map(p => p.t)
     box.append(gcard(t('eco_g_flow'), lineChart(fx, [
-      { label: t('eco_created'), color: '#34d399', values: gs.flow.map(p => p.created) },
-      { label: t('eco_removed'), color: '#f87171', values: gs.flow.map(p => p.removed) },
+      { label: t('eco_created'), color: '#2dd4bf', values: gs.flow.map(p => p.created) },
+      { label: t('eco_removed'), color: '#fb923c', values: gs.flow.map(p => p.removed) },
       { label: t('eco_g_net'), color: '#6d8dff', values: gs.flow.map(p => p.created - p.removed) }], gs.bucket)))
     if (gs.history.length >= 2) {
       const hx = gs.history.map(p => p.t)
