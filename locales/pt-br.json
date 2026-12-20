@@ -30,6 +30,7 @@
   "err_item_invalid": "Item inválido",
   "err_protected_resource": "Este recurso é protegido",
   "err_coords": "Coordenadas inválidas",
+  "err_tp_usage": "Uso: /tp x y z",
   "err_model": "Modelo de veículo desconhecido",
   "err_no_vehicle": "Você não está em um veículo",
   "tab_dashboard": "Painel",
@@ -282,5 +283,10 @@
   "eco_g_total": "Total",
   "eco_g_cash": "Dinheiro",
   "eco_g_bank": "Banco",
-  "eco_g_treasury": "Tesouro ao longo do tempo"
+  "eco_g_treasury": "Tesouro ao longo do tempo",
+  "loc_add": "Adicionar local",
+  "loc_here": "Deixe X, Y e Z vazios para usar sua posição atual",
+  "loc_delete_q": "Remover o local \"%s\"?",
+  "err_loc_label": "Digite um nome para o local",
+  "err_loc_limit": "Locais salvos demais"
 }

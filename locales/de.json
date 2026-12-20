@@ -30,6 +30,7 @@
   "err_item_invalid": "Ungültiger Gegenstand",
   "err_protected_resource": "Diese Ressource ist geschützt",
   "err_coords": "Ungültige Koordinaten",
+  "err_tp_usage": "Verwendung: /tp x y z",
   "err_model": "Unbekanntes Fahrzeugmodell",
   "err_no_vehicle": "Du sitzt in keinem Fahrzeug",
   "tab_dashboard": "Übersicht",
@@ -282,5 +283,10 @@
   "eco_g_total": "Gesamt",
   "eco_g_cash": "Bargeld",
   "eco_g_bank": "Bank",
-  "eco_g_treasury": "Staatskasse im Verlauf"
+  "eco_g_treasury": "Staatskasse im Verlauf",
+  "loc_add": "Ort hinzufügen",
+  "loc_here": "X, Y und Z leer lassen, um deine aktuelle Position zu nutzen",
+  "loc_delete_q": "Voreinstellung \"%s\" entfernen?",
+  "err_loc_label": "Gib einen Namen für den Ort ein",
+  "err_loc_limit": "Zu viele gespeicherte Orte"
 }

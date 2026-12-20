@@ -30,6 +30,7 @@
   "err_item_invalid": "Invalid item",
   "err_protected_resource": "This resource is protected",
   "err_coords": "Invalid coordinates",
+  "err_tp_usage": "Usage: /tp x y z",
   "err_model": "Unknown vehicle model",
   "err_no_vehicle": "You are not in a vehicle",
   "tab_dashboard": "Dashboard",
@@ -282,5 +283,10 @@
   "eco_g_total": "Total",
   "eco_g_cash": "Cash",
   "eco_g_bank": "Bank",
-  "eco_g_treasury": "Treasury over time"
+  "eco_g_treasury": "Treasury over time",
+  "loc_add": "Add location",
+  "loc_here": "Leave X, Y and Z empty to use your current position",
+  "loc_delete_q": "Remove the preset \"%s\"?",
+  "err_loc_label": "Enter a name for the location",
+  "err_loc_limit": "Too many saved locations"
 }

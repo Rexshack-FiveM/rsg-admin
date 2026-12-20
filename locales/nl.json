@@ -30,6 +30,7 @@
   "err_item_invalid": "Ongeldig item",
   "err_protected_resource": "Deze resource is beschermd",
   "err_coords": "Ongeldige coördinaten",
+  "err_tp_usage": "Gebruik: /tp x y z",
   "err_model": "Onbekend voertuigmodel",
   "err_no_vehicle": "Je zit niet in een voertuig",
   "tab_dashboard": "Dashboard",
@@ -282,5 +283,10 @@
   "eco_g_total": "Totaal",
   "eco_g_cash": "Contant",
   "eco_g_bank": "Bank",
-  "eco_g_treasury": "Schatkist in de tijd"
+  "eco_g_treasury": "Schatkist in de tijd",
+  "loc_add": "Locatie toevoegen",
+  "loc_here": "Laat X, Y en Z leeg om je huidige positie te gebruiken",
+  "loc_delete_q": "Preset \"%s\" verwijderen?",
+  "err_loc_label": "Geef de locatie een naam",
+  "err_loc_limit": "Te veel opgeslagen locaties"
 }

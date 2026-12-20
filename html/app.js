@@ -322,6 +322,23 @@ function toggleButtons(names) {
   })
 }
 
+function addLocation() {
+  modal({ title: t('loc_add'), fields: [
+    { key: 'label', label: t('name'), max: 60 },
+    { key: 'x', label: 'X', placeholder: t('loc_here') }, { key: 'y', label: 'Y' }, { key: 'z', label: 'Z', hint: t('loc_here') },
+  ], onSubmit: async v => {
+    const raw = [v.x, v.y, v.z].map(s => String(s).trim())
+    let args = [null, null, null]
+    if (raw.some(s => s !== '')) {
+      args = raw.map(s => (s === '' ? NaN : Number(s)))
+      if (args.some(n => !Number.isFinite(n))) return { ok: false, err: 'err_coords' }
+    }
+    const r = await call('locationAdd', v.label, ...args)
+    if (r.ok) { S.d.locations = r.locations; render() }
+    return r
+  } })
+}
+
 function viewTools(box) {
   const toolBtn = (label, name, value, cls = '') => h('button', { class: `btn ${cls}`, text: label, onclick: async () => {
     const r = await tool(name, value)
@@ -345,8 +362,16 @@ function viewTools(box) {
       h('div', { class: 'row wrap' }, toolBtn(t('tp_waypoint'), 'teleport', { mode: 'waypoint' }, 'primary'),
         h('div', { class: 'grow' }, x), h('div', { class: 'grow' }, y), h('div', { class: 'grow' }, z),
         h('button', { class: 'btn', text: t('tp_go'), onclick: async () => report(await tool('teleport', { mode: 'coords', x: Number(x.value), y: Number(y.value), z: Number(z.value) })) })),
-      h('h3', { class: 'mt', text: t('tp_presets') }),
-      h('div', { class: 'actions' }, S.d.locations.map(l => toolBtn(l.label, 'teleport', { mode: 'preset', x: l.x, y: l.y, z: l.z })))))
+      h('div', { class: 'row mt' }, h('h3', { class: 'grow', text: t('tp_presets') }),
+        can('locations') ? h('button', { class: 'btn small', text: t('loc_add'), onclick: addLocation }) : null),
+      h('div', { class: 'actions' }, S.d.locations.map(l => l.id && can('locations')
+        ? h('span', { class: 'row' }, toolBtn(l.label, 'teleport', { mode: 'preset', x: l.x, y: l.y, z: l.z }),
+            h('button', { class: 'btn small red', text: '×', title: t('delete'), 'aria-label': `${t('delete')}: ${l.label}`, onclick: () => confirmBox(t('delete'), t('loc_delete_q', l.label), async () => {
+              const r = await call('locationDelete', l.id)
+              if (r.ok) { S.d.locations = r.locations; render() }
+              return r
+            }) }))
+        : toolBtn(l.label, 'teleport', { mode: 'preset', x: l.x, y: l.y, z: l.z })))))
   }
   if (can('vehicle')) {
     const model = h('input', { placeholder: t('veh_model'), maxLength: 40 })

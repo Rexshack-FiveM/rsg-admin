@@ -30,6 +30,7 @@
   "err_item_invalid": "アイテムが無効です",
   "err_protected_resource": "このリソースは保護されています",
   "err_coords": "座標が無効です",
+  "err_tp_usage": "使い方: /tp x y z",
   "err_model": "不明な車両モデルです",
   "err_no_vehicle": "車両に乗っていません",
   "tab_dashboard": "ダッシュボード",
@@ -282,5 +283,10 @@
   "eco_g_total": "合計",
   "eco_g_cash": "現金",
   "eco_g_bank": "銀行",
-  "eco_g_treasury": "国庫の推移"
+  "eco_g_treasury": "国庫の推移",
+  "loc_add": "場所を追加",
+  "loc_here": "X、Y、Zを空にすると現在位置を使います",
+  "loc_delete_q": "プリセット「%s」を削除しますか？",
+  "err_loc_label": "場所の名前を入力してください",
+  "err_loc_limit": "保存された場所が多すぎます"
 }

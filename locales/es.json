@@ -30,6 +30,7 @@
   "err_item_invalid": "Objeto no válido",
   "err_protected_resource": "Este recurso está protegido",
   "err_coords": "Coordenadas no válidas",
+  "err_tp_usage": "Uso: /tp x y z",
   "err_model": "Modelo de vehículo desconocido",
   "err_no_vehicle": "No estás en un vehículo",
   "tab_dashboard": "Panel",
@@ -282,5 +283,10 @@
   "eco_g_total": "Total",
   "eco_g_cash": "Efectivo",
   "eco_g_bank": "Banco",
-  "eco_g_treasury": "Tesorería a lo largo del tiempo"
+  "eco_g_treasury": "Tesorería a lo largo del tiempo",
+  "loc_add": "Añadir ubicación",
+  "loc_here": "Deja X, Y y Z vacíos para usar tu posición actual",
+  "loc_delete_q": "¿Quitar el preajuste \"%s\"?",
+  "err_loc_label": "Escribe un nombre para la ubicación",
+  "err_loc_limit": "Demasiadas ubicaciones guardadas"
 }

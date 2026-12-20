@@ -3,6 +3,7 @@ Config = {}
 Config.Command = 'admin' -- opens the panel (anyone without the permission is refused by the server)
 Config.Key = 'F10' -- default key, rebindable in the game's key settings ('' = no key)
 Config.DeleteVehicleCommand = 'dv' -- deletes the vehicle you are sitting in; needs the 'vehicle' permission ('' = no command)
+Config.TeleportCommand = 'tp' -- /tp x y z teleports you to the coordinates; needs the 'teleport' permission ('' = no command)
 Config.NoclipKey = 'F2' -- toggles noclip for staff allowed to use it ('' = no key)
 Config.SpectateStopControl = 177 -- BACKSPACE: stops spectating
 Config.PushToTalkControls = { 249 } -- controls left enabled while the panel is open, so voice chat keeps working
@@ -21,11 +22,12 @@ Config.Levels = {
     -- your own tools
     noclip = 1, invisible = 1, coords = 1, teleport = 1, godmode = 2, stamina = 2, vehicle = 2,
     -- server
-    announce = 1, serverinfo = 1, resources = 2, density = 2, items = 2, bans = 2, logs = 2, economy = 2, anticheat = 2,
+    locations = 2, announce = 1, serverinfo = 1, resources = 2, density = 2, items = 2, bans = 2, logs = 2, economy = 2, anticheat = 2,
 }
 
 Config.MaxMoney = 100000000 -- most money one action may add or remove
 Config.MaxItemCount = 10000
+Config.MaxLocations = 100 -- most teleport presets that can be added from the panel
 -- Categories offered in the item editor (each also works as a filter). Admins can type any other name; items without one are sorted automatically.
 Config.ItemCategories = { 'food', 'drink', 'medical', 'weapon', 'ammo', 'attachment', 'container', 'tool', 'material', 'clothing', 'valuable', 'misc' }
 Config.ProtectedResources = { 'rsg-admin', 'rsg-core', 'oxmysql' } -- cannot be stopped or restarted from the panel

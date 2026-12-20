@@ -30,6 +30,7 @@
   "err_item_invalid": "Obiect invalid",
   "err_protected_resource": "Această resursă este protejată",
   "err_coords": "Coordonate invalide",
+  "err_tp_usage": "Utilizare: /tp x y z",
   "err_model": "Model de vehicul necunoscut",
   "err_no_vehicle": "Nu ești într-un vehicul",
   "tab_dashboard": "Panou",
@@ -282,5 +283,10 @@
   "eco_g_total": "Total",
   "eco_g_cash": "Numerar",
   "eco_g_bank": "Bancă",
-  "eco_g_treasury": "Trezoreria în timp"
+  "eco_g_treasury": "Trezoreria în timp",
+  "loc_add": "Adaugă locație",
+  "loc_here": "Lasă X, Y și Z goale pentru poziția ta actuală",
+  "loc_delete_q": "Elimini locația \"%s\"?",
+  "err_loc_label": "Introdu un nume pentru locație",
+  "err_loc_limit": "Prea multe locații salvate"
 }

@@ -30,6 +30,7 @@
   "err_item_invalid": "Objet invalide",
   "err_protected_resource": "Cette ressource est protégée",
   "err_coords": "Coordonnées invalides",
+  "err_tp_usage": "Utilisation : /tp x y z",
   "err_model": "Modèle de véhicule inconnu",
   "err_no_vehicle": "Vous n'êtes pas dans un véhicule",
   "tab_dashboard": "Tableau de bord",
@@ -282,5 +283,10 @@
   "eco_g_total": "Total",
   "eco_g_cash": "Espèces",
   "eco_g_bank": "Banque",
-  "eco_g_treasury": "Trésor au fil du temps"
+  "eco_g_treasury": "Trésor au fil du temps",
+  "loc_add": "Ajouter un lieu",
+  "loc_here": "Laissez X, Y et Z vides pour utiliser votre position actuelle",
+  "loc_delete_q": "Supprimer le lieu « %s » ?",
+  "err_loc_label": "Saisissez un nom pour le lieu",
+  "err_loc_limit": "Trop de lieux enregistrés"
 }

@@ -30,6 +30,7 @@
   "err_item_invalid": "Nieprawidłowy przedmiot",
   "err_protected_resource": "Ten zasób jest chroniony",
   "err_coords": "Nieprawidłowe współrzędne",
+  "err_tp_usage": "Użycie: /tp x y z",
   "err_model": "Nieznany model pojazdu",
   "err_no_vehicle": "Nie jesteś w pojeździe",
   "tab_dashboard": "Pulpit",
@@ -282,5 +283,10 @@
   "eco_g_total": "Razem",
   "eco_g_cash": "Gotówka",
   "eco_g_bank": "Bank",
-  "eco_g_treasury": "Skarbiec w czasie"
+  "eco_g_treasury": "Skarbiec w czasie",
+  "loc_add": "Dodaj lokalizację",
+  "loc_here": "Zostaw X, Y i Z puste, aby użyć obecnej pozycji",
+  "loc_delete_q": "Usunąć lokalizację \"%s\"?",
+  "err_loc_label": "Wpisz nazwę lokalizacji",
+  "err_loc_limit": "Za dużo zapisanych lokalizacji"
 }

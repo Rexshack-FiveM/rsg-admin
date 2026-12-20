@@ -284,11 +284,9 @@ end)
 Admin.reg('open', nil, function(src)
     local l, can = level(src), {}
     for action, need in pairs(Config.Levels) do can[action] = l >= need end
-    local locations = {}
-    for i, loc in ipairs(Config.Locations) do locations[i] = { label = loc.label, x = loc.coords.x, y = loc.coords.y, z = loc.coords.z } end
     return {
         ok = true, level = l, can = can, self = { id = src, name = GetPlayerName(src) or '?' }, jobs = jobList(),
-        vehicles = Config.QuickVehicles, locations = locations, refresh = Config.PlayerRefresh,
+        vehicles = Config.QuickVehicles, locations = Admin.locationList(), refresh = Config.PlayerRefresh,
         inventory = inventoryRunning(), maxMoney = Config.MaxMoney,
     }
 end)

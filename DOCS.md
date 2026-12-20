@@ -13,7 +13,7 @@ rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `SetJob`, `GetJobs`, 
 - With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
 
 ## Config (`shared/config.lua`)
-Command, key, `DeleteVehicleCommand` (`/dv`, level 2, logged as `tool:vehicle`), noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations`.
+Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, logged as `tool:teleport` with the coordinates), `DeleteVehicleCommand` (`/dv`, level 2, logged as `tool:vehicle`), noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations` (fixed presets), `MaxLocations` and the `locations` level (2). Presets added with the Add location button in Tools > Teleport are saved in the table `rsg_admin_locations` (created on start, also in `sql/rsg-admin.sql`) and shared by all staff; the server takes your own position when the coordinates are left empty. Add and remove are logged as `location:add` and `location:delete`; callbacks `locationAdd(label, x, y, z)` and `locationDelete(id)`.
 
 ## Database
 - `rsg_admin_bans (id, name, identifiers JSON, reason, admin, created, expires)`

@@ -207,6 +207,17 @@ if Config.DeleteVehicleCommand ~= '' then
     end, false)
 end
 
+-- /tp x y z (also accepts commas or vector3(x, y, z)): teleports you to the coordinates. The server checks the 'teleport' permission and logs the target.
+if Config.TeleportCommand ~= '' then
+    RegisterCommand(Config.TeleportCommand, function(_, _, raw)
+        local nums = {}
+        for n in tostring(raw or ''):sub(1, 200):gmatch('%-?%d+%.?%d*') do nums[#nums + 1] = tonumber(n) end
+        if #nums ~= 3 then return exports['rsg-core']:Notify(L('err_tp_usage')) end
+        local res = Tools.teleport({ mode = ('/tp %s %s %s'):format(nums[1], nums[2], nums[3]), x = nums[1], y = nums[2], z = nums[3] })
+        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied')) end
+    end, false)
+end
+
 ---------------------------------------------------------------- spectate
 function Tools.stopSpectate()
     if not spec then return end
