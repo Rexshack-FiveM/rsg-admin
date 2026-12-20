@@ -10,7 +10,7 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 - **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer), sorted into categories with filter buttons.
 - **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.
 - **Logs**: searchable, paged audit log of every staff action.
-- **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, money created and removed, recent transactions (needs rsg-economy; level 2).
+- **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions (needs rsg-economy; level 2).
 - **Anti-cheat**: players with strikes (clear them), detections of the last 24 hours, recent detections (needs rsg-anticheat; level 2).
 - **Server**: announcements, resource start/stop/restart, world density sliders.
 - 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro (`rsg_locale` convar).

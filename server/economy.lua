@@ -12,6 +12,12 @@ Admin.reg('economy', 'economy', function(src, hours)
     return { ok = true, overview = e:GetOverview(Admin.int(hours, 1, 720) or 24), recent = e:GetLedger(25, 0) }
 end)
 
+Admin.reg('economyStats', 'economy', function(src, hours)
+    local e = eco()
+    if not e then return fail('err_no_economy') end
+    return { ok = true, stats = e:GetStats(Admin.int(hours, 1, 720) or 24) }
+end)
+
 Admin.reg('economySet', 'economy', function(src, key, value)
     local e = eco()
     if not e then return fail('err_no_economy') end

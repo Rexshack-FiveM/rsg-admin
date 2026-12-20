@@ -270,5 +270,17 @@
   "job_mode_add": "Toevoegen als extra baan",
   "job_mode_remove": "Baan verwijderen",
   "err_maxjobs": "De speler heeft al het maximum aantal banen",
-  "err_job_not_held": "De speler heeft die baan niet"
+  "err_job_not_held": "De speler heeft die baan niet",
+  "eco_graphs": "Statistieken",
+  "eco_r24": "24 uur",
+  "eco_r7": "7 dagen",
+  "eco_r30": "30 dagen",
+  "eco_g_wait": "Nog niet genoeg gegevens. Om de paar minuten wordt een punt opgeslagen.",
+  "eco_g_flow": "Geld gecreëerd en onttrokken",
+  "eco_g_net": "Netto",
+  "eco_g_supply": "Geld in omloop",
+  "eco_g_total": "Totaal",
+  "eco_g_cash": "Contant",
+  "eco_g_bank": "Bank",
+  "eco_g_treasury": "Schatkist in de tijd"
 }

@@ -270,5 +270,17 @@
   "job_mode_add": "Add as extra job",
   "job_mode_remove": "Remove job",
   "err_maxjobs": "The player already holds the most jobs allowed",
-  "err_job_not_held": "The player does not hold that job"
+  "err_job_not_held": "The player does not hold that job",
+  "eco_graphs": "Statistics",
+  "eco_r24": "24 hours",
+  "eco_r7": "7 days",
+  "eco_r30": "30 days",
+  "eco_g_wait": "Not enough data yet. A point is saved every few minutes.",
+  "eco_g_flow": "Money created and removed",
+  "eco_g_net": "Net",
+  "eco_g_supply": "Money in circulation",
+  "eco_g_total": "Total",
+  "eco_g_cash": "Cash",
+  "eco_g_bank": "Bank",
+  "eco_g_treasury": "Treasury over time"
 }

@@ -270,5 +270,17 @@
   "job_mode_add": "Añadir como trabajo extra",
   "job_mode_remove": "Quitar trabajo",
   "err_maxjobs": "El jugador ya tiene el máximo de trabajos permitido",
-  "err_job_not_held": "El jugador no tiene ese trabajo"
+  "err_job_not_held": "El jugador no tiene ese trabajo",
+  "eco_graphs": "Estadísticas",
+  "eco_r24": "24 horas",
+  "eco_r7": "7 días",
+  "eco_r30": "30 días",
+  "eco_g_wait": "Aún no hay suficientes datos. Se guarda un punto cada pocos minutos.",
+  "eco_g_flow": "Dinero creado y retirado",
+  "eco_g_net": "Neto",
+  "eco_g_supply": "Dinero en circulación",
+  "eco_g_total": "Total",
+  "eco_g_cash": "Efectivo",
+  "eco_g_bank": "Banco",
+  "eco_g_treasury": "Tesorería a lo largo del tiempo"
 }

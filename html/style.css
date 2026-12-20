@@ -143,3 +143,16 @@ td .trunc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-s
 #banner .m { font-size: 17px; font-weight: 600; margin-top: 4px; overflow-wrap: anywhere; }
 #coords { position: fixed; left: 14px; top: 14px; padding: 7px 12px; border-radius: 8px; background: rgba(11, 14, 20, .78); border: 1px solid var(--line2); font: 13px Consolas, monospace; z-index: 60; }
 .big { font-size: 22px; font-weight: 700; }
+
+.chart { width: 100%; height: auto; display: block; }
+.chart .gl { stroke: var(--line); stroke-width: 1; }
+.chart .zero { stroke: var(--line2); stroke-width: 1; stroke-dasharray: 3 3; }
+.chart .ax { fill: var(--faint); font-size: 10px; }
+.chart .cursor { stroke: var(--line2); stroke-width: 1; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; margin: 4px 0 6px; font-size: 12px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 6px; }
+.legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.readout { font-size: 12px; min-height: 18px; margin-top: 4px; white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+td.barcell { width: 38%; }
+.bar { height: 8px; background: var(--surface3); border-radius: 4px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }

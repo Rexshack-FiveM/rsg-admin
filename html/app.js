@@ -579,8 +579,76 @@ document.addEventListener('keydown', e => {
   else post('close')
 })
 
+// ---------------------------------------------------------------- charts (SVG, no libraries)
+const SVGNS = 'http://www.w3.org/2000/svg'
+function sv(tag, attrs = {}, ...kids) {
+  const node = document.createElementNS(SVGNS, tag)
+  for (const k in attrs) node.setAttribute(k, attrs[k])
+  node.append(...kids.filter(Boolean))
+  return node
+}
+const shortMoney = n => {
+  const a = Math.abs(n), s = n < 0 ? '-' : ''
+  if (a >= 1e9) return `${s}$${(a / 1e9).toFixed(1)}B`
+  if (a >= 1e6) return `${s}$${(a / 1e6).toFixed(1)}M`
+  if (a >= 1e3) return `${s}$${(a / 1e3).toFixed(1)}K`
+  return `${s}$${Math.round(a)}`
+}
+
+// xs: unix times. series: [{ label, color, values }]. Returns a card body with a legend, the plot and a hover read-out.
+function lineChart(xs, series, bucket) {
+  const W = 640, H = 220, L = 54, R = 12, T = 12, B = 24
+  const all = series.flatMap(s => s.values)
+  let lo = Math.min(0, ...all), hi = Math.max(1, ...all)
+  if (lo === hi) hi = lo + 1
+  const pad = (hi - lo) * 0.08
+  hi += pad
+  if (lo < 0) lo -= pad
+  const x = i => L + (xs.length < 2 ? 0 : (i / (xs.length - 1)) * (W - L - R))
+  const y = v => T + (1 - (v - lo) / (hi - lo)) * (H - T - B)
+  const svg = sv('svg', { viewBox: `0 0 ${W} ${H}`, class: 'chart', })
+  for (let i = 0; i <= 4; i++) {
+    const v = lo + ((hi - lo) * i) / 4, yy = y(v)
+    svg.append(sv('line', { x1: L, x2: W - R, y1: yy, y2: yy, class: 'gl' }))
+    const lab = sv('text', { x: L - 6, y: yy + 3, class: 'ax', 'text-anchor': 'end' }); lab.textContent = shortMoney(v)
+    svg.append(lab)
+  }
+  if (lo < 0) svg.append(sv('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), class: 'zero' }))
+  const fmtX = ts => {
+    const d = new Date(ts * 1000)
+    return bucket >= 86400 ? d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : d.toLocaleString(undefined, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+  }
+  ;[0, Math.floor((xs.length - 1) / 2), xs.length - 1].forEach((i, n) => {
+    if (xs[i] === undefined) return
+    const lab = sv('text', { x: x(i), y: H - 6, class: 'ax', 'text-anchor': n === 0 ? 'start' : n === 2 ? 'end' : 'middle' }); lab.textContent = fmtX(xs[i])
+    svg.append(lab)
+  })
+  for (const s of series) {
+    const pts = s.values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ')
+    svg.append(sv('polyline', { points: pts, fill: 'none', stroke: s.color, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', 'vector-effect': 'non-scaling-stroke' }))
+  }
+  const cursor = sv('line', { y1: T, y2: H - B, class: 'cursor', style: 'display:none' })
+  const dots = series.map(s => sv('circle', { r: 3.5, fill: s.color, style: 'display:none' }))
+  svg.append(cursor, ...dots)
+  const read = h('div', { class: 'readout dim', text: '\u00a0' })
+  const hit = sv('rect', { x: L, y: T, width: W - L - R, height: H - T - B, fill: 'transparent' })
+  hit.addEventListener('mousemove', e => {
+    const r = svg.getBoundingClientRect()
+    const px = ((e.clientX - r.left) / r.width) * W
+    const i = Math.max(0, Math.min(xs.length - 1, Math.round(((px - L) / (W - L - R)) * (xs.length - 1))))
+    cursor.setAttribute('x1', x(i)); cursor.setAttribute('x2', x(i)); cursor.style.display = ''
+    dots.forEach((d, k) => { d.setAttribute('cx', x(i)); d.setAttribute('cy', y(series[k].values[i])); d.style.display = '' })
+    read.textContent = `${fmtX(xs[i])}   ` + series.map(s => `${s.label}: ${money(s.values[i])}`).join('   ')
+  })
+  hit.addEventListener('mouseleave', () => { cursor.style.display = 'none'; dots.forEach(d => { d.style.display = 'none' }); read.textContent = '\u00a0' })
+  svg.append(hit)
+  const legend = h('div', { class: 'legend' }, series.map(s => h('span', {}, h('i', { style: `background:${s.color}` }), s.label)))
+  return h('div', {}, legend, svg, read)
+}
+
 async function viewEconomy(box, token) {
-  const res = await call('economy', S.ecoHours || 24)
+  const hours = S.ecoHours || 24
+  const [res, statsRes] = await Promise.all([call('economy', hours), call('economyStats', hours)])
   if (token !== renderToken) return
   if (!res?.ok) return box.append(h('div', { class: 'card', text: errText(res) }))
   const o = res.overview, st = o.settings, sup = o.supply
@@ -591,6 +659,29 @@ async function viewEconomy(box, token) {
     stat(t('eco_characters'), String(sup.characters || 0), 'user'),
     stat(t('eco_net'), (net >= 0 ? '+' : '-') + money(Math.abs(net)), 'clock')))
   box.append(h('div', { class: 'dim', text: t('eco_supply_hint', money(sup.cash), money(sup.bank)) }))
+
+  const range = h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('eco_graphs') }),
+    [[24, 'eco_r24'], [168, 'eco_r7'], [720, 'eco_r30']].map(([n, k]) => h('button', { class: n === hours ? 'btn on' : 'btn', text: t(k), onclick: () => { S.ecoHours = n; render() } })))
+  box.append(h('div', { class: 'card' }, range))
+  const gs = statsRes?.ok ? statsRes.stats : null
+  const wait = h('div', { class: 'dim', text: t('eco_g_wait') })
+  const gcard = (title, body) => h('div', { class: 'card' }, h('h3', { text: title }), body)
+  if (gs) {
+    const fx = gs.flow.map(p => p.t)
+    box.append(gcard(t('eco_g_flow'), lineChart(fx, [
+      { label: t('eco_created'), color: '#34d399', values: gs.flow.map(p => p.created) },
+      { label: t('eco_removed'), color: '#f87171', values: gs.flow.map(p => p.removed) },
+      { label: t('eco_g_net'), color: '#6d8dff', values: gs.flow.map(p => p.created - p.removed) }], gs.bucket)))
+    if (gs.history.length >= 2) {
+      const hx = gs.history.map(p => p.t)
+      box.append(h('div', { class: 'grid c2' },
+        gcard(t('eco_g_supply'), lineChart(hx, [
+          { label: t('eco_g_total'), color: '#6d8dff', values: gs.history.map(p => p.cash + p.bank) },
+          { label: t('eco_g_cash'), color: '#fbbf24', values: gs.history.map(p => p.cash) },
+          { label: t('eco_g_bank'), color: '#a78bfa', values: gs.history.map(p => p.bank) }], 3600)),
+        gcard(t('eco_g_treasury'), lineChart(hx, [{ label: t('eco_treasury'), color: '#fbbf24', values: gs.history.map(p => p.treasury) }], 3600))))
+    } else box.append(gcard(t('eco_g_supply'), wait))
+  }
 
   const fields = {}
   const field = (key, label, step, hint) => {
@@ -635,8 +726,10 @@ async function viewEconomy(box, token) {
       }) }))))
 
   const flows = (title, data) => h('div', { class: 'card' }, h('h3', { text: `${title}: ${money(data.total)}` }),
-    data.rows.length ? h('table', {}, h('tr', {}, [t('eco_source'), t('eco_total'), t('eco_count')].map(x => h('th', { text: x }))),
-      data.rows.map(r => h('tr', {}, h('td', { text: r.reason || r.source || '-' }), h('td', { text: money(r.total) }), h('td', { class: 'dim', text: String(r.count) }))))
+    data.rows.length ? h('table', {}, h('tr', {}, [t('eco_source'), '', t('eco_total'), t('eco_count')].map(x => h('th', { text: x }))),
+      data.rows.map(r => h('tr', {}, h('td', { text: r.reason || r.source || '-' }),
+        h('td', { class: 'barcell' }, h('div', { class: 'bar' }, h('i', { style: `width:${Math.max(2, Math.round((r.total / Math.max(1, data.rows[0].total)) * 100))}%` }))),
+        h('td', { text: money(r.total) }), h('td', { class: 'dim', text: String(r.count) }))))
       : h('div', { class: 'dim', text: t('eco_none') }))
   box.append(h('div', { class: 'grid c2' }, flows(t('eco_created'), o.created), flows(t('eco_removed'), o.removed)))
 

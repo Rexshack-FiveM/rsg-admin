@@ -270,5 +270,17 @@
   "job_mode_add": "Adaugă ca job suplimentar",
   "job_mode_remove": "Elimină jobul",
   "err_maxjobs": "Jucătorul are deja numărul maxim de joburi",
-  "err_job_not_held": "Jucătorul nu are acest job"
+  "err_job_not_held": "Jucătorul nu are acest job",
+  "eco_graphs": "Statistici",
+  "eco_r24": "24 de ore",
+  "eco_r7": "7 zile",
+  "eco_r30": "30 de zile",
+  "eco_g_wait": "Încă nu sunt destule date. Un punct este salvat la câteva minute.",
+  "eco_g_flow": "Bani creați și retrași",
+  "eco_g_net": "Net",
+  "eco_g_supply": "Bani în circulație",
+  "eco_g_total": "Total",
+  "eco_g_cash": "Numerar",
+  "eco_g_bank": "Bancă",
+  "eco_g_treasury": "Trezoreria în timp"
 }

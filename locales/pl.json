@@ -270,5 +270,17 @@
   "job_mode_add": "Dodaj jako dodatkową pracę",
   "job_mode_remove": "Usuń pracę",
   "err_maxjobs": "Gracz ma już maksymalną liczbę prac",
-  "err_job_not_held": "Gracz nie ma tej pracy"
+  "err_job_not_held": "Gracz nie ma tej pracy",
+  "eco_graphs": "Statystyki",
+  "eco_r24": "24 godziny",
+  "eco_r7": "7 dni",
+  "eco_r30": "30 dni",
+  "eco_g_wait": "Za mało danych. Punkt jest zapisywany co kilka minut.",
+  "eco_g_flow": "Pieniądze utworzone i usunięte",
+  "eco_g_net": "Netto",
+  "eco_g_supply": "Pieniądze w obiegu",
+  "eco_g_total": "Razem",
+  "eco_g_cash": "Gotówka",
+  "eco_g_bank": "Bank",
+  "eco_g_treasury": "Skarbiec w czasie"
 }

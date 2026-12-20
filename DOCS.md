@@ -27,7 +27,7 @@ Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pr
 The Set job action has three modes: set as working job (also holds it), add as extra job (rsg-core multi job; refused at the limit) and remove job.
 
 ## Economy tab
-Needs rsg-economy (started) and level 2 (`Config.Levels.economy`). Callbacks: `economy(hours)` (overview and recent ledger), `economySet(key, value)` (price multipliers, taxes, fees, payroll switch) and `economyTreasury(amount, reason)` (add or remove treasury money). Every change is written to the audit log (`economy`, `treasury`) and to the Discord admin channel.
+Needs rsg-economy (started) and level 2 (`Config.Levels.economy`). Callbacks: `economy(hours)` (overview and recent ledger), `economyStats(hours)` (graph data from rsg-economy's `GetStats`: the Statistics card with a 24 hours / 7 days / 30 days switch, drawn as plain SVG with a hover read-out), `economySet(key, value)` (price multipliers, taxes, fees, payroll switch) and `economyTreasury(amount, reason)` (add or remove treasury money). Every change is written to the audit log (`economy`, `treasury`) and to the Discord admin channel.
 
 ## Anti-cheat tab
 Needs rsg-anticheat started and level 2 (`Config.Levels.anticheat`). Callbacks `anticheat` (stats, strikes, recent log) and `anticheatClear(id)`. rsg-admin also exports `BanPlayer(target, reason, hours, by)` for server resources (used by rsg-anticheat) and calls rsg-anticheat's `Grace` before bring and return so staff teleports are not flagged.

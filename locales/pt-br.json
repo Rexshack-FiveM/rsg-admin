@@ -270,5 +270,17 @@
   "job_mode_add": "Adicionar como emprego extra",
   "job_mode_remove": "Remover emprego",
   "err_maxjobs": "O jogador já tem o máximo de empregos permitido",
-  "err_job_not_held": "O jogador não tem esse emprego"
+  "err_job_not_held": "O jogador não tem esse emprego",
+  "eco_graphs": "Estatísticas",
+  "eco_r24": "24 horas",
+  "eco_r7": "7 dias",
+  "eco_r30": "30 dias",
+  "eco_g_wait": "Ainda não há dados suficientes. Um ponto é salvo a cada poucos minutos.",
+  "eco_g_flow": "Dinheiro criado e removido",
+  "eco_g_net": "Líquido",
+  "eco_g_supply": "Dinheiro em circulação",
+  "eco_g_total": "Total",
+  "eco_g_cash": "Dinheiro",
+  "eco_g_bank": "Banco",
+  "eco_g_treasury": "Tesouro ao longo do tempo"
 }

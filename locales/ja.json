@@ -270,5 +270,17 @@
   "job_mode_add": "追加の仕事として付与",
   "job_mode_remove": "仕事を削除",
   "err_maxjobs": "このプレイヤーは上限数の仕事を持っています",
-  "err_job_not_held": "このプレイヤーはその仕事を持っていません"
+  "err_job_not_held": "このプレイヤーはその仕事を持っていません",
+  "eco_graphs": "統計",
+  "eco_r24": "24時間",
+  "eco_r7": "7日間",
+  "eco_r30": "30日間",
+  "eco_g_wait": "データがまだ足りません。数分ごとに1点保存されます。",
+  "eco_g_flow": "発生した金額と回収した金額",
+  "eco_g_net": "純増減",
+  "eco_g_supply": "流通している金額",
+  "eco_g_total": "合計",
+  "eco_g_cash": "現金",
+  "eco_g_bank": "銀行",
+  "eco_g_treasury": "国庫の推移"
 }

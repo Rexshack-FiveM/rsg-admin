@@ -270,5 +270,17 @@
   "job_mode_add": "Ajouter comme métier supplémentaire",
   "job_mode_remove": "Retirer le métier",
   "err_maxjobs": "Le joueur a déjà le maximum de métiers autorisé",
-  "err_job_not_held": "Le joueur n'a pas ce métier"
+  "err_job_not_held": "Le joueur n'a pas ce métier",
+  "eco_graphs": "Statistiques",
+  "eco_r24": "24 heures",
+  "eco_r7": "7 jours",
+  "eco_r30": "30 jours",
+  "eco_g_wait": "Pas encore assez de données. Un point est enregistré toutes les quelques minutes.",
+  "eco_g_flow": "Argent créé et retiré",
+  "eco_g_net": "Net",
+  "eco_g_supply": "Argent en circulation",
+  "eco_g_total": "Total",
+  "eco_g_cash": "Espèces",
+  "eco_g_bank": "Banque",
+  "eco_g_treasury": "Trésor au fil du temps"
 }
