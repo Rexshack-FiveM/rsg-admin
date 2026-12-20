@@ -169,7 +169,7 @@ ACT.heal = function(src, id, _, d)
     return { ok = true }
 end
 
-ACT.revive = function(src, id) return { ok = core:Revive(id) == true, err = 'err_nochar' } end
+ACT.revive = function(src, id) return { ok = core:Revive(id, true) == true, err = 'err_nochar' } end
 
 ACT.kill = function(src, id)
     TriggerClientEvent('rsg-core:client:kill', id)
