@@ -179,7 +179,7 @@ end
 ACT.message = function(src, id, data)
     local text = Admin.text(data and data.text, 200)
     if not text then return fail('err_text') end
-    TriggerClientEvent('rsg-core:client:notify', id, text)
+    exports['rsg-core']:Notify(id, { description = text, type = 'info', icon = 'bell', priority = true, duration = 10000 })
     return { ok = true, detail = text }
 end
 
@@ -187,7 +187,7 @@ ACT.warn = function(src, id, data)
     local text = Admin.text(data and data.text, 200)
     if not text then return fail('err_text') end
     TriggerClientEvent('rsg-admin:client:banner', id, text, 'warn')
-    TriggerClientEvent('rsg-core:client:notify', id, L('warned', text))
+    exports['rsg-core']:Notify(id, { description = L('warned', text), type = 'warn', priority = true, duration = 12000 })
     return { ok = true, detail = text }
 end
 

@@ -2,7 +2,7 @@ local labels = LocaleTable()
 local isOpen = false
 Tools = {} -- filled in client/tools.lua
 
-local function notify(msg) exports['rsg-core']:Notify(msg) end
+local function notify(msg, kind, icon) exports['rsg-core']:Notify({ description = msg, type = kind, icon = icon }) end
 
 -- Voice chat keeps working while the panel has focus; every other game control is blocked.
 local function setFocus(on)
@@ -26,7 +26,7 @@ local function open()
     if isOpen then return end
     local res = Callback.await('open')
     if not res or not res.ok then
-        notify(L(res and res.err or 'err_denied'))
+        notify(L(res and res.err or 'err_denied'), 'error')
         return
     end
     isOpen = true

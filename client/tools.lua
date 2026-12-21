@@ -192,7 +192,7 @@ for name in pairs(on) do Tools[name] = function() return toggle(name) end end
 if Config.NoclipKey ~= '' then
     RegisterCommand('adminnoclip', function()
         local res = Tools.noclip()
-        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied')) end
+        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied'), 'error') end
     end, false)
     RegisterKeyMapping('adminnoclip', L('noclip'), 'keyboard', Config.NoclipKey)
 end
@@ -201,9 +201,9 @@ end
 if Config.DeleteVehicleCommand ~= '' then
     RegisterCommand(Config.DeleteVehicleCommand, function()
         local ped = PlayerPedId()
-        if GetVehiclePedIsIn(ped, false) == 0 then return exports['rsg-core']:Notify(L('err_no_vehicle')) end
+        if GetVehiclePedIsIn(ped, false) == 0 then return exports['rsg-core']:Notify(L('err_no_vehicle'), 'error') end
         local res = Tools.vehicle({ op = 'delete' })
-        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied')) end
+        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied'), 'error') end
     end, false)
 end
 
@@ -212,9 +212,9 @@ if Config.TeleportCommand ~= '' then
     RegisterCommand(Config.TeleportCommand, function(_, _, raw)
         local nums = {}
         for n in tostring(raw or ''):sub(1, 200):gmatch('%-?%d+%.?%d*') do nums[#nums + 1] = tonumber(n) end
-        if #nums ~= 3 then return exports['rsg-core']:Notify(L('err_tp_usage')) end
+        if #nums ~= 3 then return exports['rsg-core']:Notify(L('err_tp_usage'), 'warn') end
         local res = Tools.teleport({ mode = ('/tp %s %s %s'):format(nums[1], nums[2], nums[3]), x = nums[1], y = nums[2], z = nums[3] })
-        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied')) end
+        if not res.ok then exports['rsg-core']:Notify(L(res.err or 'err_denied'), 'error') end
     end, false)
 end
 
