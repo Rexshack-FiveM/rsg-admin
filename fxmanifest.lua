@@ -2,7 +2,7 @@ fx_version 'cerulean'
 game 'gta5'
 name 'rsg-admin'
 author 'RexShack'
-version '1.8.0'
+version '1.8.1'
 repository 'https://github.com/Rexshack-FiveM/rsg-admin'
 description 'RSG admin for FiveM for GTA V Enhanced: full NUI panel to manage players, items, bans, vehicles, resources and the server'
 shared_scripts { '@rsg-core/shared/locale.lua', '@rsg-core/shared/callback.lua', 'shared/config.lua' }

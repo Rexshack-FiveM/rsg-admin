@@ -238,7 +238,6 @@
   "eco_adjust": "Ajustar tesouro",
   "eco_adjust_hint": "Positivo adiciona dinheiro, negativo remove.",
   "eco_reason": "Motivo",
-  "eco_flows": "Fluxo de dinheiro",
   "eco_created": "Dinheiro criado",
   "eco_removed": "Dinheiro removido",
   "eco_source": "Origem",

@@ -238,7 +238,6 @@
   "eco_adjust": "Ajustar tesorería",
   "eco_adjust_hint": "Un valor positivo añade dinero, uno negativo lo quita.",
   "eco_reason": "Motivo",
-  "eco_flows": "Flujo de dinero",
   "eco_created": "Dinero creado",
   "eco_removed": "Dinero retirado",
   "eco_source": "Origen",

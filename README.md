@@ -32,6 +32,10 @@ Per-action levels are in `shared/config.lua` (`Config.Levels`). Staff cannot tak
 ## Optional
 Set `set rsg_webhook_admin "https://discord.com/api/webhooks/..."` (or the default `set rsg_webhook`) to also send the audit log to Discord.
 
+## 1.8.1: fixes
+
+- Removed an unused text key.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

@@ -238,7 +238,6 @@
   "eco_adjust": "Ajuster le trésor",
   "eco_adjust_hint": "Une valeur positive ajoute de l'argent, négative en retire.",
   "eco_reason": "Raison",
-  "eco_flows": "Flux d'argent",
   "eco_created": "Argent créé",
   "eco_removed": "Argent retiré",
   "eco_source": "Source",

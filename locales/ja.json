@@ -238,7 +238,6 @@
   "eco_adjust": "国庫を調整",
   "eco_adjust_hint": "プラスで追加、マイナスで減額します。",
   "eco_reason": "理由",
-  "eco_flows": "資金フロー",
   "eco_created": "作られたお金",
   "eco_removed": "取り除かれたお金",
   "eco_source": "出どころ",

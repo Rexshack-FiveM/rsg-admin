@@ -238,7 +238,6 @@
   "eco_adjust": "Adjust treasury",
   "eco_adjust_hint": "Positive adds money, negative removes it.",
   "eco_reason": "Reason",
-  "eco_flows": "Money flow",
   "eco_created": "Money created",
   "eco_removed": "Money removed",
   "eco_source": "Source",

@@ -238,7 +238,6 @@
   "eco_adjust": "Staatskasse anpassen",
   "eco_adjust_hint": "Positiv fügt Geld hinzu, negativ entfernt es.",
   "eco_reason": "Grund",
-  "eco_flows": "Geldfluss",
   "eco_created": "Geld erzeugt",
   "eco_removed": "Geld entfernt",
   "eco_source": "Quelle",
