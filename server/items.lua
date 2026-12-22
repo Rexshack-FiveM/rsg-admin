@@ -13,7 +13,7 @@ end
 local BASE = { category = true, label = true, weight = true, stack = true, description = true, image = true, degrade = true }
 
 -- Items without a category are sorted by what they do.
-local function guess(def, ammo)
+local function guess(def)
     if def.weapon then return 'weapon' end
     if def.component then return 'attachment' end
     if def.container then return 'container' end

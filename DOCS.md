@@ -55,3 +55,7 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 ## 1.8.1: fixes
 
 - Removed an unused text key.
+
+## 1.8.2: fixes
+
+- Unused code removed.
