@@ -36,6 +36,11 @@ Set `set rsg_webhook_admin "https://discord.com/api/webhooks/..."` (or the defau
 
 - Removed an unused text key.
 
+## 1.8.3: fixes
+
+- Noclip no longer leaves a vehicle invincible after you get out of it.
+- The check that blocks controls only runs while the panel is open.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store

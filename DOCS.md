@@ -59,3 +59,8 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 ## 1.8.2: fixes
 
 - Unused code removed.
+
+## 1.8.3: fixes
+
+- Noclip no longer leaves a vehicle invincible after you get out of it.
+- The check that blocks controls only runs while the panel is open.

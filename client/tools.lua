@@ -92,6 +92,7 @@ function start.noclip()
             if now ~= ent then -- got in or out of a vehicle
                 SetEntityCollision(ent, true, true)
                 FreezeEntityPosition(ent, false)
+                SetEntityInvincible(ent, on.godmode and ent == PlayerPedId()) -- the vehicle left behind can be damaged again
                 ent = now
                 SetEntityCollision(ent, false, false)
                 FreezeEntityPosition(ent, true)
@@ -124,7 +125,7 @@ function stop.noclip()
     local ent = mover()
     SetEntityCollision(ent, true, true)
     FreezeEntityPosition(ent, adminFrozen)
-    if not on.godmode then SetEntityInvincible(ent, false) end
+    SetEntityInvincible(ent, on.godmode and ent == PlayerPedId())
 end
 
 function start.godmode()

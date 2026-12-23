@@ -15,6 +15,22 @@ local function setFocus(on)
     end
 end
 
+local function holdControls()
+    CreateThread(function()
+        while isOpen do
+            DisableAllControlActions(0)
+            DisableAllControlActions(1)
+            DisableAllControlActions(2)
+            for _, c in ipairs(Config.PushToTalkControls) do
+                EnableControlAction(0, c, true)
+                EnableControlAction(1, c, true)
+                EnableControlAction(2, c, true)
+            end
+            Wait(0)
+        end
+    end)
+end
+
 local function close()
     if not isOpen then return end
     isOpen = false
@@ -29,29 +45,13 @@ local function open()
         notify(L(res and res.err or 'err_denied'), 'error')
         return
     end
+    if isOpen then return end -- the key was pressed twice before the server answered
     isOpen = true
     setFocus(true)
+    holdControls()
     res.tools = Tools.state()
     SendNUIMessage({ action = 'show', labels = labels, data = res })
 end
-
-CreateThread(function()
-    while true do
-        if isOpen then
-            Wait(0)
-            DisableAllControlActions(0)
-            DisableAllControlActions(1)
-            DisableAllControlActions(2)
-            for _, c in ipairs(Config.PushToTalkControls) do
-                EnableControlAction(0, c, true)
-                EnableControlAction(1, c, true)
-                EnableControlAction(2, c, true)
-            end
-        else
-            Wait(500)
-        end
-    end
-end)
 
 RegisterCommand(Config.Command, function() open() end, false)
 if Config.Key ~= '' then RegisterKeyMapping(Config.Command, L('open_panel'), 'keyboard', Config.Key) end
