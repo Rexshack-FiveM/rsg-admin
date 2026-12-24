@@ -4,12 +4,13 @@
 NUI admin panel. The server decides everything: every NUI call goes through a whitelisted server callback that checks the ACE level and the action's level in `Config.Levels`, validates input, applies the action and writes the audit log.
 
 ## Dependencies
-rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `SetJob`, `GetJobs`, `Revive`, `SetDensity`), oxmysql, and rsg-inventory for item and inventory features (`Items`, `AddItem`, `RemoveItem`, `ClearInventory`, `ForceOpenInventory`, `AddItemDefinition`, `RemoveItemDefinition`, `ReloadItems`).
+rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `OfflineMoney`, `OfflineJob`, `Save`, `SetJob`, `GetJobs`, `Revive`, `SetDensity`), oxmysql, and rsg-inventory for item and inventory features (`Items`, `AddItem`, `RemoveItem`, `ClearInventory`, `ForceOpenInventory`, `AddItemDefinition`, `RemoveItemDefinition`, `ReloadItems`).
 
 ## Permissions (ACE)
 - `rsg.admin`: level 2, everything.
 - `rsg.mod`: level 1 (view players, goto, bring, spectate, freeze, heal, revive, message, warn, kick, noclip, invisible, coords, teleport, announce, server info).
-- Level 2 only: kill, ban, set job, money, items, inventory, god mode, stamina, vehicles, resources, density, item editor, bans, logs.
+- Level 1 also: reports, history, add a note.
+- Level 2 only: characters (offline), properties, delete from the history, kill, ban, set job, money, items, inventory, god mode, stamina, vehicles, resources, density, item editor, bans, logs.
 - With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
 
 ## Config (`shared/config.lua`)
@@ -18,10 +19,25 @@ Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, l
 ## Database
 - `rsg_admin_bans (id, name, identifiers JSON, reason, admin, created, expires)`
 - `rsg_admin_logs (id, admin, license, action, target, details, created)`
+- `rsg_admin_history (id, license, name, kind, text, admin, created)`: warn, kick, ban, unban, note. Kept forever; the first start copies existing bans into it
+- `rsg_admin_staff (license, name, level, seen)`: who was staff when they last played, so they are protected while offline too
+- `rsg_admin_reports` and `rsg_admin_report_messages`: closed reports are deleted after `LogKeepDays`
 Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pruned after `LogKeepDays`.
 
 ## Server callbacks
-`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`.
+`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `spectateStop`. `target` is a server ID or a citizen ID.
+
+## Reports
+rsg-chat fires the server-only event `rsg-chat:server:report (src, text)` for each `/report`. A player has one open report at a time; the next `/report` is added to it. Answers go to the player as a notification and need them online; the first answer claims the report. Without rsg-chat there is no `/report`.
+
+## Characters (offline changes)
+Money and jobs go through rsg-core's `OfflineMoney` and `OfflineJob`, which refuse a character that is being played (use the Players tab) and one that logged out less than 5 seconds ago. A ban covers the license only, because other identifiers are not stored. The change of money is in the audit log and, with rsg-economy 1.2.24, in the ledger.
+
+## Properties
+rsg-housing, rsg-business and rsg-nightclubs each have the server exports `GetTaken()` and `TakeBack(key, owner)`. Nothing is paid to the owner. Belongings in a home are kept at the agency; the money in the safe, the staff and the upgrades of a business or club are lost.
+
+## Interiors (`server/visit.lua`)
+Homes, clubs, labs and heists use routing buckets. Go to and spectate put staff in the bucket of the player; Return, a teleport, or being more than 200 m away puts them back in the normal world. You cannot bring somebody into an interior they did not enter themselves. Return of a player who was taken out of an interior ends at its door, not inside. Staff do not see the decoration that a club or lab builds for its visitors.
 
 ## Set job modes
 The Set job action has three modes: set as working job (also holds it), add as extra job (rsg-core multi job; refused at the limit) and remove job.
@@ -35,7 +51,20 @@ Needs rsg-anticheat started and level 2 (`Config.Levels.anticheat`). Callbacks `
 ## Items editor
 Every item can have a `category` (letters, digits, `_` or `-`). The editor offers `Config.ItemCategories` and any name already in use, and you can type a new one. Items without one are sorted automatically: weapons, attachments, containers, ammo (named by a weapon's `weapon.ammo`), food, drink, medical, otherwise misc. Categories show as filter buttons above the list.
 
-Basic fields plus an advanced JSON field for `use`, `weapon`, `container` and other item data. Stack is forced to 1 for weapons and bags, and the cash item cannot be deleted. Deleting an item that saved inventories or characters still hold asks for a second confirmation, shows how many hold it, and leaves those items in place (shown as unknown).
+The form (1.10.0) starts with the kind of item. Each kind fills in a usual weight, stack and behaviour, and shows only its own fields:
+
+| Kind | Asks for | Starts with |
+|---|---|---|
+| Food, drink, medical | hunger, thirst, health, seconds to use | 25 hunger, 300 g / 30 thirst, 500 g / 25 health, 50 g; with the matching animation |
+| Weapon | the weapon, its ammo item, rounds per reload | weight and rounds by weapon group (pistol 1000 g, SMG 3000 g, shotgun 3500 g, rifle 3600 g, machine gun 9000 g, sniper 6500 g, melee 700 g), 0.05 wear per shot |
+| Ammo | nothing extra | 12 g, 250 in a slot, category `ammo` |
+| Attachment | the attachment and the weapons it fits | 200 g; lists only what fits weapons that exist as items |
+| Container | slots and kg inside | 10 slots, 15 kg, 900 g |
+| Something else | category | 100 g, 10 in a slot |
+
+The weights are starting points: set the real weight of the item. The name for scripts follows the name players see (`weapon_`, `ammo_` or `at_` in front where it belongs) until you type your own, and gets a number when it is taken. Copy starts from any existing item. "Give me one to try" uses the normal Give item action, with its permission and log entry. Weapons and attachments come from `html/weapons.js`; launchers and thrown weapons are left out because rsg-anticheat blocks them or needs them in `Config.ThrownWeapons`. Pictures are loaded from `rsg-inventory/html/images`; if you use a web address in rsg-inventory's `Config.ImagePath`, the panel shows icons instead.
+
+More options holds the category, description, picture, minutes until it goes off, and the JSON for `use`, `weapon`, `container` and other item data. The form and the JSON follow each other, and keys the form does not know are kept. Stack is forced to 1 for weapons and bags, and the cash item cannot be deleted. Deleting an item that saved inventories or characters still hold asks for a second confirmation, shows how many hold it, and leaves those items in place (shown as unknown).
 
 ## Push-to-talk
 While the panel is open, the control in `Config.PushToTalkControls` stays active so voice keeps working.
@@ -64,3 +93,9 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 - Noclip no longer leaves a vehicle invincible after you get out of it.
 - The check that blocks controls only runs while the panel is open.
+
+## 1.9.0
+Reports, history and notes, Characters, Properties, interiors. Fixed: `economyStats`, `locationAdd` and `locationDelete` were not passed on by the client, and stopping the resource while spectating left staff frozen.
+
+## 1.10.0
+New item form by kind, copy, pictures in the list (see Items editor). No changes to the server callbacks, database or config.

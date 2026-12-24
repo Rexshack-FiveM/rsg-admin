@@ -5,10 +5,15 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 ## Features
 - **Dashboard**: online count, uptime, quick tools, recent staff activity.
 - **Players**: live list with search; goto, bring, return, spectate, freeze, heal, revive, kill, message, warn, kick, ban, set job, give or remove money, give or remove items, open or clear inventory.
+- **Reports**: what players send with `/report` (rsg-chat 1.1.2 or newer) stays here until staff close it: claim, answer, go to or bring the player, close. A number in the menu shows how many are waiting.
+- **History and notes** on every player: warnings, kicks, bans, unbans and private staff notes, for all their characters.
+- **Characters**: search every character, also offline; change money and jobs, ban, see properties and other characters (needs rsg-core 2.18.0; level 2).
+- **Properties**: who owns which home, bar or nightclub, and take one back (needs rsg-housing 1.1.3, rsg-business 1.4.3, rsg-nightclubs 1.5.3; level 2).
+- Go to, bring and spectate also work when the player is inside a home, club, lab or heist. **Tools > Return** brings you out again.
 - `/tp x y z` teleports you to the coordinates (needs the teleport permission; `Config.TeleportCommand`, '' disables it). Commas and `vector3(x, y, z)` work too.
 - `/dv` deletes the vehicle you are sitting in (needs the vehicle permission; rename or disable it with `Config.DeleteVehicleCommand`).
 - **Tools**: noclip (also `F2`), god mode, invisible, infinite stamina, live coordinates, copy coordinates, teleport (waypoint, coordinates, presets; admins can add and remove presets from the panel), vehicle spawn, repair, clean, flip, tune, delete.
-- **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer), sorted into categories with filter buttons.
+- **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer), sorted into categories with filter buttons and pictures. A new item starts with what it is (food, drink, medical, weapon, ammo, attachment, container or something else) and only asks what matters for that; copying an existing item works too.
 - **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.
 - **Logs**: searchable, paged audit log of every staff action.
 - **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions (needs rsg-economy; level 2).
@@ -41,9 +46,17 @@ Set `set rsg_webhook_admin "https://discord.com/api/webhooks/..."` (or the defau
 - Noclip no longer leaves a vehicle invincible after you get out of it.
 - The check that blocks controls only runs while the panel is open.
 
+## 1.9.0
+- New: Reports, Characters and Properties tabs, history and notes, and go to, bring and spectate in interiors.
+- Fixed: adding and removing teleport locations, and the graphs in the Economy tab, did not work from the panel.
+- Fixed: stopping the resource while spectating left you frozen.
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
 
 ## Notifications (1.8.0)
 Messages to the player now use rsg-core's notification system (needs rsg-core 2.11.0 or newer): each one has a type (info, success, warning or error) and, where it helps, an icon, and players can review them with `/notifications` or silence the quiet ones with `/dnd`. No settings or behaviour changed.
+
+## 1.10.0
+New items are made with a simple form instead of JSON: choose the kind, type the name, change the suggested values. Weapons and attachments are picked from a list, every item can be copied, and the list shows pictures. The JSON field is still there under More options. Only rsg-admin has to be updated.

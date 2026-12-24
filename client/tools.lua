@@ -29,8 +29,13 @@ local function mover()
 end
 
 ---------------------------------------------------------------- teleport
-local function teleport(x, y, z)
-    local ent = mover()
+-- onFoot: into or out of another world, where the vehicle cannot come along.
+local function teleport(x, y, z, onFoot)
+    if onFoot and IsPedInAnyVehicle(PlayerPedId(), false) then
+        ClearPedTasksImmediately(PlayerPedId())
+        Wait(100)
+    end
+    local ent = onFoot and PlayerPedId() or mover()
     FreezeEntityPosition(ent, true)
     RequestCollisionAtCoord(x, y, z)
     SetEntityCoordsNoOffset(ent, x, y, z, false, false, false)
@@ -42,8 +47,8 @@ local function teleport(x, y, z)
     FreezeEntityPosition(ent, adminFrozen or on.noclip)
 end
 
-RegisterNetEvent('rsg-admin:client:teleport', function(x, y, z)
-    if type(x) == 'number' and type(y) == 'number' and type(z) == 'number' then teleport(x, y, z) end
+RegisterNetEvent('rsg-admin:client:teleport', function(x, y, z, onFoot)
+    if type(x) == 'number' and type(y) == 'number' and type(z) == 'number' then teleport(x, y, z, onFoot == true) end
 end)
 
 RegisterNetEvent('rsg-admin:client:freeze', function(state)
@@ -220,28 +225,32 @@ if Config.TeleportCommand ~= '' then
 end
 
 ---------------------------------------------------------------- spectate
-function Tools.stopSpectate()
+-- leaving: the resource stops; the server puts us back, because nothing here may wait any more.
+function Tools.stopSpectate(leaving)
     if not spec then return end
     local back = spec.back
     spec = nil
     NetworkSetInSpectatorMode(false, PlayerPedId())
+    if not leaving then -- first back to our own world and place, so nobody sees us appear next to the player
+        Callback.await('spectateStop')
+        teleport(back.x, back.y, back.z, true)
+    end
     local ped = PlayerPedId()
     SetEntityVisible(ped, not on.invisible, false)
     SetEntityCollision(ped, true, true)
     FreezeEntityPosition(ped, adminFrozen or on.noclip)
     if not on.godmode and not on.noclip then SetEntityInvincible(ped, false) end
-    teleport(back.x, back.y, back.z)
 end
 
-function Tools.spectate(id, x, y, z)
-    if spec then Tools.stopSpectate() end
+function Tools.spectate(id, at)
     local ped = PlayerPedId()
-    spec = { id = id, back = GetEntityCoords(ped), ped = 0 }
+    if IsPedInAnyVehicle(ped, false) then ClearPedTasksImmediately(ped) Wait(100) end
+    spec = { id = id, back = at.back, ped = 0 }
     SetEntityVisible(ped, false, false)
     SetEntityCollision(ped, false, false)
     FreezeEntityPosition(ped, true)
     SetEntityInvincible(ped, true)
-    SetEntityCoordsNoOffset(ped, x, y, z, false, false, false)
+    SetEntityCoordsNoOffset(ped, at.x, at.y, at.z, false, false, false)
     CreateThread(function()
         local polled = GetGameTimer()
         while spec and spec.id == id do
@@ -366,5 +375,5 @@ AddEventHandler('onResourceStop', function(name)
     for k in pairs(on) do
         if on[k] then on[k] = false stop[k]() end
     end
-    if spec then Tools.stopSpectate() end
+    Tools.stopSpectate(true)
 end)

@@ -17,6 +17,16 @@ local function identifiersOf(src)
     return out
 end
 
+-- The license history is kept under: license2 first, like the characters.
+local function licenseIn(ids)
+    local found
+    for _, id in ipairs(ids) do
+        if id:find('^license2:') then return id end
+        if id:find('^license:') then found = id end
+    end
+    return found
+end
+
 function Bans.load()
     Bans.list = {}
     Bans.ready = false
@@ -26,6 +36,16 @@ function Bans.load()
         Bans.list[#Bans.list + 1] = row
     end
     Bans.ready = true
+    -- The first time: bans from before the history existed.
+    if #rows > 0 and (tonumber(MySQL.scalar.await('SELECT COUNT(*) FROM rsg_admin_history')) or 0) == 0 then
+        for _, ban in ipairs(rows) do
+            local license = licenseIn(ban.ids)
+            if license then
+                MySQL.insert.await('INSERT INTO rsg_admin_history (license, name, kind, text, admin, created) VALUES (?, ?, ?, ?, ?, ?)',
+                    { license, ban.name, 'ban', ban.reason, ban.admin, ban.created })
+            end
+        end
+    end
 end
 
 -- Loaded once the tables exist (see server/main.lua).
@@ -60,6 +80,7 @@ local function insert(name, ids, reason, adminName, hours)
         { name, json.encode(ids), reason, adminName, now, expires })
     local ban = { id = id, name = name, ids = ids, reason = reason, admin = adminName, created = now, expires = expires }
     Bans.list[#Bans.list + 1] = ban
+    Admin.record(licenseIn(ids), name, 'ban', ('%s (%s)'):format(reason, hours == 0 and 'permanent' or hours .. 'h'), adminName)
     return ban
 end
 
@@ -113,20 +134,24 @@ Admin.reg('bans', 'bans', function(_, search)
     return { ok = true, bans = out }
 end)
 
+-- Bans one identifier, and drops whoever has it now.
+function Bans.addId(src, identifier, name, reason, hours)
+    local ban = insert(name, { identifier }, reason, GetPlayerName(src) or 'console', hours)
+    for _, id in ipairs(GetPlayers()) do
+        for _, have in ipairs(identifiersOf(tonumber(id))) do
+            if have == identifier then DropPlayer(tonumber(id), L('banned', reason, untilText(ban))) break end
+        end
+    end
+end
+
 -- Bans by identifier (for someone who is not online): 'license:abc...' or any other identifier type in Config.BanIdentifiers.
 Admin.reg('banId', 'bans', function(src, identifier, reason, hours, name)
     identifier = Admin.text(identifier, 120)
     reason = Admin.text(reason, 200)
     hours = Admin.int(hours, 0, 24 * 365 * 20)
     if not identifier or not reason or not hours or not wanted(identifier) or identifier:find('%s') then return fail('err_identifier') end
-    local ban = insert(Admin.text(name, 100) or identifier, { identifier }, reason, GetPlayerName(src) or 'console', hours)
+    Bans.addId(src, identifier, Admin.text(name, 100) or identifier, reason, hours)
     Admin.log(src, 'banid', identifier, reason)
-    -- Kick them if they happen to be online now.
-    for _, id in ipairs(GetPlayers()) do
-        for _, have in ipairs(identifiersOf(tonumber(id))) do
-            if have == identifier then DropPlayer(tonumber(id), L('banned', reason, untilText(ban))) break end
-        end
-    end
     return { ok = true }
 end)
 
@@ -137,6 +162,7 @@ Admin.reg('unban', 'bans', function(src, id)
             MySQL.update.await('DELETE FROM rsg_admin_bans WHERE id = ?', { id })
             table.remove(Bans.list, i)
             Admin.log(src, 'unban', ban.name, ban.reason)
+            Admin.record(licenseIn(ban.ids), ban.name, 'unban', ban.reason, GetPlayerName(src))
             return { ok = true }
         end
     end

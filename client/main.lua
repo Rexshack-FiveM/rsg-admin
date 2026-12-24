@@ -62,7 +62,9 @@ RegisterNUICallback('close', function(_, cb) close() cb({}) end)
 local FORWARD = {
     players = true, player = true, act = true, logs = true, bans = true, banId = true, unban = true, items = true, itemSave = true,
     itemDelete = true, serverinfo = true, announce = true, resources = true, resourceAct = true, density = true, setDensity = true,
-    economy = true, economySet = true, economyTreasury = true, anticheat = true, anticheatClear = true,
+    economy = true, economySet = true, economyTreasury = true, anticheat = true, anticheatClear = true, economyStats = true, locationAdd = true, locationDelete = true,
+    reports = true, report = true, reportClaim = true, reportReply = true, reportClose = true, history = true, noteAdd = true, historyDelete = true,
+    characters = true, character = true, characterAct = true, properties = true, propertyTake = true,
 }
 RegisterNUICallback('call', function(data, cb)
     if type(data) ~= 'table' or not FORWARD[data.name] then return cb({ ok = false, err = 'err_generic' }) end
@@ -82,10 +84,11 @@ end)
 -- Spectating needs the panel out of the way.
 RegisterNUICallback('spectate', function(data, cb)
     local id = math.tointeger(tonumber(data and data.id))
+    Tools.stopSpectate() -- of the player before
     local res = id and Callback.await('act', 'spectate', id)
     if type(res) == 'table' and res.ok then
         close()
-        Tools.spectate(id, res.x, res.y, res.z)
+        Tools.spectate(id, res)
     end
     cb(type(res) == 'table' and res or { ok = false, err = 'err_generic' })
 end)
@@ -93,6 +96,11 @@ end)
 -- Announcements and warnings show on screen even while the panel is closed.
 RegisterNetEvent('rsg-admin:client:banner', function(text, kind)
     SendNUIMessage({ action = 'banner', text = text, kind = kind })
+end)
+
+-- A report came in or changed (staff only).
+RegisterNetEvent('rsg-admin:client:reports', function(waiting, id)
+    if isOpen then SendNUIMessage({ action = 'reports', waiting = waiting, id = id }) end
 end)
 
 AddEventHandler('onResourceStop', function(name)

@@ -156,3 +156,49 @@ td .trunc { max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-s
 td.barcell { width: 38%; }
 .bar { height: 8px; background: var(--surface3); border-radius: 4px; overflow: hidden; }
 .bar i { display: block; height: 100%; background: var(--accent); border-radius: 4px; }
+
+/* reports */
+.count { margin-left: auto; min-width: 20px; padding: 1px 6px; border-radius: 99px; text-align: center; font-size: 11px; font-weight: 700; background: var(--red); color: #1c1008; }
+.item .s.flat { padding-left: 0; }
+.split .right:has(.thread) { display: flex; flex-direction: column; overflow: hidden; }
+.right:has(.thread) > .card { flex: none; }
+.thread { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding-right: 4px; }
+.msg { align-self: flex-start; max-width: 80%; padding: 9px 13px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.msg.staff { align-self: flex-end; background: var(--accent-bg); border-color: var(--accent); }
+.msg .dim { font-size: 11px; }
+.msg .body { overflow-wrap: anywhere; user-select: text; }
+td.wrap { overflow-wrap: anywhere; }
+button:focus-visible, .item:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+
+/* item editor */
+.pic { display: grid; place-items: center; color: var(--muted); border-radius: 6px; background: var(--surface2); }
+.pic img { max-width: 100%; max-height: 100%; object-fit: contain; }
+td.piccell { width: 44px; padding-right: 0; }
+.modal.wide { width: min(880px, 94vw); }
+.modal > .err { margin: 0; padding: 0 20px; }
+.modal > .err:not(:empty) { padding: 10px 20px; }
+.err.flat { margin-top: 5px; font-size: 11px; }
+.kindhead { margin-bottom: 10px; min-height: 36px; }
+.kindhead .copy { width: 260px; }
+.kinds { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+.kind { position: relative; display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 12px 4px 10px; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface2); color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 500; min-width: 0; }
+.kind span { max-width: 100%; overflow-wrap: anywhere; text-align: center; line-height: 1.25; }
+.kind:hover { color: var(--text); border-color: var(--faint); }
+.kind.on { color: var(--text); border-color: var(--accent); background: var(--accent-bg); font-weight: 650; }
+.kind i { position: absolute; top: 4px; right: 7px; font-style: normal; font-size: 12px; color: var(--accent2); }
+.itemform { display: grid; grid-template-columns: 1fr 180px; gap: 20px; margin-top: 18px; align-items: start; }
+.itemform .two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; margin-bottom: 12px; }
+.itemform .two:empty { display: none; }
+.itemform .span { grid-column: 1 / -1; }
+.itemform .fld label { margin-top: 0; }
+.itemform details { border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; }
+.itemform details .fld { margin-top: 12px; }
+.itemform summary { cursor: pointer; font-weight: 600; color: var(--muted); }
+.itemform input[type=checkbox] { width: 16px; height: 16px; margin: 0; accent-color: var(--accent); flex: none; }
+.modal-body .itemform .try, .modal-body .itemform .ticks label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--text); font-size: 13px; cursor: pointer; }
+.modal-body .itemform .try { margin-top: 14px; }
+.ticks { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.preview { position: sticky; top: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; padding: 16px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); overflow-wrap: anywhere; }
+.preview > * { max-width: 100%; }
+.bigpic { min-height: 96px; margin-bottom: 6px; }
+summary:focus-visible, .kind:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }

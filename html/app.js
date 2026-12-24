@@ -1,6 +1,6 @@
 const root = document.getElementById('app')
 const S = { labels: {}, d: null, tab: 'dashboard', tools: {}, players: [], sel: null, detail: null, search: '', items: null, itemSearch: '', itemCategory: '', itemCategories: [],
-  bans: [], banSearch: '', logs: [], logSearch: '', logPage: 0, logMore: false, resources: [], resSearch: '', timer: null, modal: null, itemNames: null }
+  bans: [], banSearch: '', logs: [], logSearch: '', logPage: 0, logMore: false, resources: [], resSearch: '', history: null, reports: [], repClosed: false, repSel: null, repText: '', charSearch: '', charSel: null, propType: '', timer: null, modal: null, itemNames: null }
 let content = null
 let renderToken = 0
 
@@ -19,6 +19,7 @@ function h(tag, props, ...kids) {
     if (k === 'class') el.className = v
     else if (k === 'text') el.textContent = v
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
+    else if (k.includes('-')) el.setAttribute(k, v)
     else el[k] = v
   }
   for (const kid of kids.flat()) if (kid !== null && kid !== undefined && kid !== false) el.append(kid)
@@ -51,10 +52,11 @@ function fmtUptime(s) {
 const money = n => `$${Number(n || 0).toLocaleString()}`
 
 /* ------------------------------------------------------------------ modal */
-function modal({ title, text, fields = [], submit, danger, onSubmit }) {
+// custom: a ready-made form instead of fields. wide: a large window that a click outside does not close.
+function modal({ title, text, fields = [], custom, wide, submit, danger, onSubmit }) {
   const inputs = {}
   const err = h('div', { class: 'err' })
-  const body = h('div', { class: 'modal-body' }, text && h('div', { text }))
+  const body = h('div', { class: 'modal-body' }, text && h('div', { text }), custom)
   for (const f of fields) {
     let input
     if (f.type === 'select') {
@@ -62,7 +64,7 @@ function modal({ title, text, fields = [], submit, danger, onSubmit }) {
       input.value = f.value ?? f.options[0]?.value ?? ''
       if (f.onChange) input.addEventListener('change', () => f.onChange(input.value, inputs))
     } else if (f.type === 'textarea') {
-      input = h('textarea', { rows: f.rows || 4, value: f.value ?? '', placeholder: f.placeholder || '' })
+      input = h('textarea', { rows: f.rows || 4, maxLength: f.max || 20000, value: f.value ?? '', placeholder: f.placeholder || '' })
     } else {
       input = h('input', { type: f.type === 'number' ? 'number' : 'text', value: f.value ?? '', placeholder: f.placeholder || '', readOnly: !!f.readonly, maxLength: f.max || 200 })
       if (f.list) {
@@ -79,7 +81,7 @@ function modal({ title, text, fields = [], submit, danger, onSubmit }) {
   if (fields.some(f => f.list === 'itemlist') && S.itemNames) {
     body.append(h('datalist', { id: 'itemlist' }, S.itemNames.map(n => h('option', { value: n }))))
   }
-  body.append(err)
+  body.addEventListener('input', () => { err.textContent = '' })
   const close = () => { overlay.remove(); S.modal = null }
   const ok = h('button', { class: `btn ${danger ? 'red' : 'primary'}`, text: submit || t('confirm'), onclick: async () => {
     const values = {}
@@ -90,10 +92,10 @@ function modal({ title, text, fields = [], submit, danger, onSubmit }) {
     if (res && res.ok === false) err.textContent = errText(res)
     else close()
   } })
-  const overlay = h('div', { class: 'overlay', onmousedown: e => { if (e.target === overlay) close() } },
-    h('div', { class: 'modal' }, h('div', { class: 'modal-head', text: title }), body,
+  const overlay = h('div', { class: 'overlay', onmousedown: e => { if (e.target === overlay && !wide) close() } },
+    h('div', { class: wide ? 'modal wide' : 'modal' }, h('div', { class: 'modal-head', text: title }), body, err,
       h('div', { class: 'modal-foot' }, h('button', { class: 'btn', text: t('cancel'), onclick: close }), ok)))
-  S.modal = { close }
+  S.modal = { close, ok }
   document.getElementById('modal-root').append(overlay)
   const first = body.querySelector('input:not([readonly]), textarea, select')
   if (first) first.focus()
@@ -103,7 +105,7 @@ const confirmBox = (title, text, onYes, danger = true) => modal({ title, text, d
 
 /* ------------------------------------------------------------------ shell */
 const TABS = [
-  ['dashboard', () => true], ['players', () => can('players')], ['tools', () => true],
+  ['dashboard', () => true], ['players', () => can('players')], ['reports', () => can('reports')], ['characters', () => can('offline')], ['properties', () => can('properties')], ['tools', () => true],
   ['items', () => can('items') && S.d.inventory], ['bans', () => can('bans')], ['logs', () => can('logs')], ['server', () => can('serverinfo') || can('resources') || can('announce')],
   ['economy', () => can('economy')], ['anticheat', () => can('anticheat')],
 ]
@@ -111,6 +113,9 @@ const TABS = [
 const PATHS = {
   dashboard: ['M3 3h7v9H3z', 'M14 3h7v5h-7z', 'M14 12h7v9h-7z', 'M3 16h7v5H3z'],
   players: ['M17 21v-2a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v2', 'M10 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z', 'M21 21v-2a4 4 0 0 0-3-3.9', 'M16 3.1a4 4 0 0 1 0 7.8'],
+  reports: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 'M12 7v4', 'M12 14h.01'],
+  characters: ['M4 4h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z', 'M9 12a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M6 16a3 3 0 0 1 6 0', 'M15 9h3', 'M15 13h3'],
+  properties: ['M3 11l9-8 9 8', 'M5 10v10h14V10', 'M10 20v-6h4v6'],
   tools: ['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z'],
   items: ['M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z', 'M3.3 7 12 12l8.7-5', 'M12 22V12'],
   bans: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M4.9 4.9l14.2 14.2'],
@@ -122,6 +127,18 @@ const PATHS = {
   shield: ['M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z'],
   clock: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M12 6v6l4 2'],
   box: ['M12 2l9 5v10l-9 5-9-5V7z'],
+  item_weapon: ['M3 8h17v4h-7l-1 3H9l-2 5H3l3-8H3z'],
+  item_ammo: ['M7 21V10c0-4 1-6 2-7 1 1 2 3 2 7v11z', 'M15 21V10c0-4 1-6 2-7 1 1 2 3 2 7v11z', 'M7 17h4', 'M15 17h4'],
+  item_attachment: ['M8 12a4 4 0 0 1 4-4h5a4 4 0 0 1 0 8h-2', 'M16 12a4 4 0 0 1-4 4H7a4 4 0 0 1 0-8h2'],
+  item_food: ['M7 3v8a2 2 0 0 0 2 2v8', 'M11 3v8a2 2 0 0 1-2 2', 'M9 3v6', 'M17 3c-2 2-3 5-3 9h3v9'],
+  item_drink: ['M7 3h10l-2 18H9z', 'M8 9h8'],
+  item_medical: ['M9 4h6v5h5v6h-5v5H9v-5H4V9h5z'],
+  item_container: ['M5 9h14v12H5z', 'M9 9V6a3 3 0 0 1 6 0v3', 'M9 13h6'],
+  item_tool: ['M14 6a4 4 0 0 1 5-1l-3 3 1 2 2 1 3-3a4 4 0 0 1-6 5l-8 8-3-3 8-8a4 4 0 0 1 1-4z'],
+  item_material: ['M12 3l9 5-9 5-9-5z', 'M3 13l9 5 9-5'],
+  item_clothing: ['M8 3l-6 4 3 4 2-1v11h10V10l2 1 3-4-6-4c-1 3-7 3-8 0z'],
+  item_valuable: ['M6 3h12l3 6-9 12L3 9z', 'M3 9h18'],
+  item_misc: ['M12 3l8 4.5v9L12 21l-8-4.5v-9z', 'M4 7.5l8 4.5 8-4.5', 'M12 12v9'],
   user: ['M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2', 'M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z'],
 }
 function icon(name, size = 18) {
@@ -144,13 +161,13 @@ function render() {
   root.replaceChildren(
     h('nav', { class: 'side' },
       h('div', { class: 'brand' }, h('div', { class: 'logo' }, icon('shield', 18)), h('div', {}, h('div', { class: 'name', text: 'RSG Admin' }), h('div', { class: 'sub', text: 'Control panel' }))),
-      h('div', { class: 'navs' }, tabs.map(([k]) => h('button', { class: k === S.tab ? 'nav on' : 'nav', onclick: () => { S.tab = k; render() } }, icon(k), h('span', { text: t('tab_' + k) })))),
+      h('div', { class: 'navs' }, tabs.map(([k]) => h('button', { class: k === S.tab ? 'nav on' : 'nav', onclick: () => { S.tab = k; render() } }, icon(k), h('span', { text: t('tab_' + k) }), k === 'reports' && h('span', { id: 'waiting', class: 'count', title: t('rep_waiting'), text: S.d.reports || '', hidden: !S.d.reports })))),
       h('div', { class: 'me' }, h('div', { class: 'avatar', text: (S.d.self.name || '?').slice(0, 1).toUpperCase() }),
         h('div', { class: 'who' }, h('b', { text: S.d.self.name }), h('span', { class: `badge ${S.d.level >= 2 ? 'admin' : 'mod'}`, text: t(S.d.level >= 2 ? 'level_admin' : 'level_mod') })))),
     h('div', { class: 'main' },
       h('div', { class: 'top' }, h('h2', {}, icon(S.tab, 20), h('span', { text: t('tab_' + S.tab) })), h('button', { class: 'btn icon-btn', title: 'Esc', onclick: () => post('close') }, icon('close', 16))),
       content))
-  const views = { dashboard: viewDashboard, players: viewPlayers, tools: viewTools, items: viewItems, bans: viewBans, logs: viewLogs, server: viewServer, economy: viewEconomy, anticheat: viewAnticheat }
+  const views = { dashboard: viewDashboard, players: viewPlayers, reports: viewReports, characters: viewCharacters, properties: viewProperties, tools: viewTools, items: viewItems, bans: viewBans, logs: viewLogs, server: viewServer, economy: viewEconomy, anticheat: viewAnticheat }
   views[S.tab](content, token)
 }
 
@@ -210,10 +227,27 @@ function renderPlayerList() {
   if (!listBox) return
   const q = S.search.toLowerCase()
   const rows = S.players.filter(p => !q || `${p.id} ${p.name} ${p.char || ''} ${p.citizenid || ''} ${p.job || ''}`.toLowerCase().includes(q))
-  listBox.replaceChildren(...rows.map(p => h('div', { class: p.id === S.sel ? 'item on' : 'item', onclick: () => { S.sel = p.id; S.detail = null; renderPlayerList(); renderDetail(); loadDetail(p.id) } },
+  listBox.replaceChildren(...rows.map(p => h('div', { class: p.id === S.sel ? 'item on' : 'item', onclick: () => { selectPlayer(p.id); renderPlayerList(); renderDetail(); loadDetail(p.id) } },
     h('div', { class: 't' }, h('span', { class: 'pname' }, h('span', { class: 'avatar sm', text: (p.name || '?').slice(0, 1).toUpperCase() }), h('span', { text: p.name }), h('span', { class: 'pid', text: p.id })), p.staff ? h('span', { class: `badge ${p.staff >= 2 ? 'admin' : 'mod'}`, text: t(p.staff >= 2 ? 'level_admin' : 'level_mod') }) : null),
     h('div', { class: 's', text: p.char ? `${p.char.trim()} · ${p.job || ''}` : t('no_character') }))))
   if (!rows.length) listBox.append(h('div', { class: 'empty', text: t('empty') }))
+}
+
+function selectPlayer(id) {
+  S.sel = id; S.detail = null; S.history = null
+  if (can('history')) loadHistory(id)
+}
+function openPlayer(id) {
+  selectPlayer(id)
+  S.search = ''; S.tab = 'players'
+  render()
+  loadDetail(id)
+}
+async function loadHistory(id) {
+  const r = await call('history', id)
+  if (S.sel !== id || S.tab !== 'players') return
+  S.history = r.ok ? r : null
+  if (S.detail) renderDetail()
 }
 
 async function loadDetail(id, quiet) {
@@ -264,6 +298,7 @@ function renderDetail() {
       btn('giveitem', t('act_giveitem'), () => itemModal(p, 'giveitem')), btn('removeitem', t('act_removeitem'), () => itemModal(p, 'removeitem')),
       !self && S.d.inventory && btn('inventory', t('act_inventory'), () => doAct('inventory')),
       S.d.inventory && btn('clearinv', t('act_clearinv'), () => confirmBox(t('act_clearinv'), t('confirm_clear', p.name), () => doAct('clearinv')), 'red')) : null,
+    can('history') && S.history ? historyCard(p.id, S.history, () => loadHistory(p.id)) : null,
     can('players') ? h('div', { class: 'card' }, h('h3', { text: t('identifiers') }), h('div', { class: 'kv', style: 'grid-template-columns:1fr' }, (p.identifiers || []).map(i => h('div', { class: 'v dim', text: i })))) : null)
 }
 
@@ -272,14 +307,15 @@ const durationOptions = () => DURATIONS.map(([v, k]) => ({ value: String(v), lab
 
 function textModal(p, action) {
   modal({ title: `${t('act_' + action)}: ${p.name}`, fields: [{ key: 'text', label: t('text'), max: 200 }],
-    onSubmit: async v => report(await call('act', action, p.id, { text: v.text })) })
+    onSubmit: async v => { const r = await call('act', action, p.id, { text: v.text }); if (r.ok) { report(r); if (action === 'warn' && can('history')) loadHistory(p.id) } return r } })
 }
-function banModal(p) {
-  modal({ title: `${t('act_ban')}: ${p.name}`, danger: true,
+// send(action, data): how the change reaches the server; a character who is offline goes another way than a player.
+function banModal(p, send = (a, v) => call('act', a, p.id, v), after = refreshPlayers, hint) {
+  modal({ title: `${t('act_ban')}: ${p.name}`, danger: true, text: hint,
     fields: [{ key: 'reason', label: t('reason') }, { key: 'hours', label: t('duration'), type: 'select', options: durationOptions(), value: '0' }],
-    onSubmit: async v => { const r = await call('act', 'ban', p.id, { reason: v.reason, hours: Number(v.hours) }); if (r.ok) { report(r); refreshPlayers() } return r } })
+    onSubmit: async v => { const r = await send('ban', { reason: v.reason, hours: Number(v.hours) }); if (r.ok) { report(r); after() } return r } })
 }
-function jobModal(p) {
+function jobModal(p, send = (a, v) => call('act', a, p.id, v), after = () => loadDetail(p.id, true)) {
   const jobs = S.d.jobs
   const gradeOptions = name => (jobs.find(j => j.name === name)?.grades || []).map(g => ({ value: String(g.grade), label: `${g.grade} - ${g.label}` }))
   const refill = (value, inputs) => inputs.grade.replaceChildren(...gradeOptions(value).map(o => h('option', { value: o.value, text: o.label })))
@@ -288,15 +324,15 @@ function jobModal(p) {
     fields: [{ key: 'mode', label: t('mode'), type: 'select', options: [{ value: 'set', label: t('job_mode_set') }, { value: 'add', label: t('job_mode_add') }, { value: 'remove', label: t('job_mode_remove') }] },
       { key: 'job', label: t('job'), type: 'select', options: jobs.map(j => ({ value: j.name, label: `${j.label} (${j.name})` })), value: first, onChange: refill },
       { key: 'grade', label: t('grade'), type: 'select', options: gradeOptions(first) }],
-    onSubmit: async v => { const r = await call('act', 'setjob', p.id, { mode: v.mode, job: v.job, grade: Number(v.grade) }); if (r.ok) { report(r); loadDetail(p.id, true) } return r } })
+    onSubmit: async v => { const r = await send('setjob', { mode: v.mode, job: v.job, grade: Number(v.grade) }); if (r.ok) { report(r); after() } return r } })
   m.inputs.grade.value = String(p.grade ?? 0)
 }
-function moneyModal(p) {
+function moneyModal(p, send = (a, v) => call('act', a, p.id, v), after = () => loadDetail(p.id, true)) {
   modal({ title: `${t('act_money')}: ${p.name}`,
     fields: [{ key: 'account', label: t('account'), type: 'select', options: [{ value: 'cash', label: t('cash') }, { value: 'bank', label: t('bank') }] },
       { key: 'mode', label: t('mode'), type: 'select', options: [{ value: 'add', label: t('mode_add') }, { value: 'remove', label: t('mode_remove') }] },
       { key: 'amount', label: t('amount'), type: 'number', min: 1, value: 1000 }],
-    onSubmit: async v => { const r = await call('act', 'money', p.id, v); if (r.ok) { report(r); loadDetail(p.id, true) } return r } })
+    onSubmit: async v => { const r = await send('money', v); if (r.ok) { report(r); after() } return r } })
 }
 async function itemModal(p, action) {
   if (S.itemNames === null && can('items')) {
@@ -306,6 +342,182 @@ async function itemModal(p, action) {
   modal({ title: `${t('act_' + action)}: ${p.name}`,
     fields: [{ key: 'item', label: t('item'), list: 'itemlist' }, { key: 'count', label: t('count'), type: 'number', min: 1, value: 1 }],
     onSubmit: async v => { const r = await call('act', action, p.id, v); if (r.ok) report(r); return r } })
+}
+
+/* ------------------------------------------------------------------ history and notes (players and characters) */
+const KIND_CLASS = { warn: 'bad', kick: 'bad', ban: 'bad', unban: 'ok', note: 'mod' }
+function historyCard(target, data, reload) {
+  const count = k => data.counts?.[k] ? h('span', { class: `badge ${KIND_CLASS[k]}`, text: `${t('hist_' + k)}: ${data.counts[k]}` }) : null
+  const rows = data.rows || []
+  return h('div', { class: 'card' },
+    h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('hist_title') }),
+      can('note') && h('button', { class: 'btn small', text: t('hist_add'), onclick: () => modal({ title: t('hist_add'), text: t('hist_private'), fields: [{ key: 'text', label: t('text'), type: 'textarea', max: 500 }],
+        onSubmit: async v => { const r = await call('noteAdd', target, v.text); if (r.ok) { report(r); reload() } return r } }) })),
+    h('div', { class: 'actions' }, ['warn', 'kick', 'ban', 'note'].map(count)),
+    rows.length ? h('table', { class: 'mt' }, rows.map(r => h('tr', {},
+      h('td', {}, h('span', { class: `badge ${KIND_CLASS[r.kind] || ''}`, text: t('hist_' + r.kind) })), h('td', { class: 'wrap', text: r.text }),
+      h('td', { class: 'dim', text: r.admin }), h('td', { class: 'nowrap dim', text: fmtTime(r.created) }),
+      h('td', {}, can('historydelete') && h('button', { class: 'btn small red', text: '\u00d7', title: t('delete'), 'aria-label': t('delete'), onclick: () => confirmBox(t('delete'), t('hist_delete_q'), async () => {
+        const x = await call('historyDelete', r.id)
+        if (x.ok) { report(x); reload() }
+        return x
+      }) })))))
+      : h('div', { class: 'dim', text: t('hist_none') }))
+}
+
+/* ------------------------------------------------------------------ reports */
+const repBadge = r => r.status === 'open' ? h('span', { class: 'badge bad', text: t('rep_new') }) : h('span', { class: `badge ${r.status === 'closed' ? '' : 'ok'}`, text: r.staff })
+function viewReports(box, token) {
+  const list = h('div', { class: 'list' }), detail = h('div', { class: 'right' })
+  const tab = (closed, key) => h('button', { class: S.repClosed === closed ? 'btn small on' : 'btn small', text: t(key), onclick: () => { S.repClosed = closed; S.repSel = null; S.repText = ''; render() } })
+  box.style.padding = '18px 20px'
+  box.append(h('div', { class: 'split' }, h('div', { class: 'left' }, h('div', { class: 'row' }, tab(false, 'rep_open'), tab(true, 'rep_closed')), list), detail))
+  let head = null, thread = null
+
+  function drawList() {
+    list.replaceChildren(...S.reports.map(r => h('div', { class: r.id === S.repSel ? 'item on' : 'item', onclick: () => { S.repSel = r.id; S.repText = ''; drawList(); build(); loadReport() } },
+      h('div', { class: 't' }, h('span', { class: 'pname' }, h('span', { class: 'pid', text: '#' + r.id }), h('span', { text: r.name })), repBadge(r)),
+      h('div', { class: 's flat', text: r.text || '' }), h('div', { class: 's flat', text: `${fmtTime(r.created)} \u00b7 ${t(r.online ? 'rep_online' : 'rep_offline')}` }))))
+    if (!S.reports.length) list.append(h('div', { class: 'empty', text: t('rep_none') }))
+  }
+  // The answer box is only made once per report, so a refresh never takes away what somebody is typing.
+  function build() {
+    head = h('div', { class: 'card' }); thread = h('div', { class: 'thread' })
+    detail.replaceChildren(...(S.repSel ? [head, thread] : [h('div', { class: 'empty', text: t('rep_select') })]))
+    detail._reply = null
+  }
+  const after = async p => { const r = report(await p); await reload(); return r }
+  function replyRow(id) {
+    const input = h('input', { placeholder: t('rep_reply_ph'), maxLength: 300, value: S.repText, oninput: e => { S.repText = e.target.value } })
+    const send = h('button', { class: 'btn primary', text: t('srv_send'), onclick: async () => {
+      if (!input.value.trim() || send.disabled) return
+      send.disabled = true
+      const r = await after(call('reportReply', id, input.value))
+      send.disabled = false
+      if (r.ok) { input.value = ''; S.repText = '' }
+    } })
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') send.click() })
+    return h('div', { class: 'row mt' }, h('div', { class: 'grow' }, input), send)
+  }
+  async function loadReport() {
+    const id = S.repSel
+    if (!id) return
+    const res = await call('report', id)
+    if (token !== renderToken || S.repSel !== id) return
+    if (!res.ok) return toast(errText(res), false)
+    const r = res.report, act = (a, id_) => async () => { const x = report(await call('act', a, id_, {})); if (x.ok && a === 'goto') post('close') }
+    const live = r.status !== 'closed'
+    head.replaceChildren(h('div', { class: 'row' }, h('h3', { class: 'grow', text: `#${r.id} ${r.name}${r.charname ? ` (${r.charname})` : ''}` }), repBadge(r)),
+      h('div', { class: 'actions' },
+        live && h('button', { class: r.mine ? 'btn' : 'btn primary', text: t(r.mine ? 'rep_release' : r.status === 'claimed' ? 'rep_takeover' : 'rep_claim'), onclick: () => after(call('reportClaim', r.id)) }),
+        r.online && r.online !== S.d.self.id && can('goto') && h('button', { class: 'btn', text: t('act_goto'), onclick: act('goto', r.online) }),
+        r.online && r.online !== S.d.self.id && can('bring') && h('button', { class: 'btn', text: t('act_bring'), onclick: act('bring', r.online) }),
+        r.online && can('players') && h('button', { class: 'btn', text: t('rep_player'), onclick: () => openPlayer(r.online) }),
+        !r.online && r.citizenid && can('offline') && h('button', { class: 'btn', text: t('prop_character'), onclick: () => openCharacter(r.citizenid) }),
+        live && h('button', { class: 'btn red', text: t('rep_close'), onclick: () => modal({ title: t('rep_close'), fields: [{ key: 'text', label: t('rep_close_text'), max: 300 }], submit: t('rep_close'),
+          onSubmit: async v => { const x = await call('reportClose', r.id, v.text); if (x.ok) { report(x); S.repSel = null; S.repText = ''; build(); await reload() } return x } }) })))
+    const low = thread.scrollHeight - thread.scrollTop - thread.clientHeight < 40
+    thread.replaceChildren(...(res.messages || []).slice().reverse().map(m => h('div', { class: m.kind === 'staff' ? 'msg staff' : 'msg' },
+      h('div', { class: 'dim', text: `${m.author} \u00b7 ${fmtTime(m.created)}` }), h('div', { class: 'body', text: m.text }))))
+    if (low) thread.scrollTop = thread.scrollHeight
+    const answer = live && r.online
+    if (answer && !detail._reply) { detail._reply = replyRow(r.id); detail.append(detail._reply) }
+    else if (!answer && detail._reply) { detail._reply.remove(); detail._reply = null }
+  }
+  async function reload() {
+    const res = await call('reports', S.repClosed)
+    if (token !== renderToken || !res.ok) return
+    S.reports = res.reports || []
+    drawList()
+    await loadReport()
+  }
+  S.reloadReports = () => { clearTimeout(S.repTimer); S.repTimer = setTimeout(() => { if (token === renderToken && !root.hidden) reload() }, 250) } // several changes at once are one refresh
+  list.append(h('div', { class: 'empty', text: t('loading') }))
+  build()
+  reload()
+}
+
+/* ------------------------------------------------------------------ characters, also offline */
+function openCharacter(cid) { S.charSel = cid; S.charSearch = cid; S.tab = 'characters'; render() }
+function viewCharacters(box, token) {
+  let rows = [], more = false
+  const list = h('div', { class: 'list' }), detail = h('div', { class: 'right' })
+  const search = h('input', { placeholder: t('char_search_ph'), value: S.charSearch, maxLength: 80 })
+  search.addEventListener('input', e => { S.charSearch = e.target.value; clearTimeout(search._t); search._t = setTimeout(load, 300) })
+  box.style.padding = '18px 20px'
+  box.append(h('div', { class: 'split' }, h('div', { class: 'left' }, search, list), detail))
+  const select = cid => { S.charSel = cid; draw(); loadCharacter() }
+  function draw() {
+    list.replaceChildren(...rows.map(c => h('div', { class: c.citizenid === S.charSel ? 'item on' : 'item', onclick: () => select(c.citizenid) },
+      h('div', { class: 't' }, h('span', { class: 'pname' }, h('span', { class: 'avatar sm', text: (c.firstname || '?').slice(0, 1).toUpperCase() }), h('span', { text: `${c.firstname || ''} ${c.lastname || ''}` })),
+        c.online ? h('span', { class: 'badge ok', text: `${t('char_online')} ${c.online}` }) : null),
+      h('div', { class: 's', text: `${c.citizenid} \u00b7 ${c.job || ''}` }))))
+    if (!rows.length) list.append(h('div', { class: 'empty', text: t('empty') }))
+    if (more) list.append(h('div', { class: 'dim', text: t('char_more') }))
+  }
+  async function load() {
+    const asked = S.charSearch, r = await call('characters', asked)
+    if (token !== renderToken || asked !== S.charSearch) return
+    if (!r.ok) return list.replaceChildren(h('div', { class: 'empty', text: errText(r) }))
+    rows = r.characters || []; more = r.more
+    draw()
+  }
+  async function loadCharacter() {
+    const cid = S.charSel
+    if (!cid) return detail.replaceChildren(h('div', { class: 'empty', text: t('char_select') }))
+    const [r, hist] = await Promise.all([call('character', cid), can('history') ? call('history', cid) : null])
+    if (token !== renderToken || S.charSel !== cid) return
+    if (!r.ok) return detail.replaceChildren(h('div', { class: 'empty', text: errText(r) }))
+    const c = r.character, pos = c.coords
+    const send = (action, data) => call('characterAct', cid, action, data)
+    const btn = (key, label, fn, cls = '') => can(key) ? h('button', { class: `btn ${cls}`, text: label, onclick: fn }) : null
+    const info = [[t('character'), c.name], [t('citizen_id'), cid], [t('char_seen'), c.online ? `${t('char_online')} [${c.online}]` : fmtTime(c.seen)], [t('job'), c.job ? `${c.job} (${c.grade})` : '-'],
+      [t('char_jobs'), (c.jobs || []).join(', ') || '-'], [t('cash'), money(c.money?.cash)], [t('bank'), money(c.money?.bank)], [t('health'), c.dead ? t('dead') : '-'],
+      [t('coords'), pos ? `${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}, ${pos.z.toFixed(1)}` : '-'], [t('identifier'), c.license]]
+    if (!c.dead) info.splice(7, 1)
+    const props = c.properties || [], others = c.others || []
+    detail.replaceChildren(...[
+      h('div', { class: 'card' }, h('h3', { text: c.name }), h('div', { class: 'kv' }, info.flatMap(([k, v]) => [h('div', { class: 'k', text: k }), h('div', { class: 'v', text: String(v) })]))),
+      c.online ? h('div', { class: 'card' }, h('div', { class: 'row' }, h('span', { class: 'grow dim', text: t('err_online') }), h('button', { class: 'btn primary', text: t('rep_player'), onclick: () => openPlayer(c.online) })))
+        : h('div', { class: 'card' }, h('h3', { text: t('char_change') }), h('div', { class: 'actions' },
+          btn('money', t('act_money'), () => moneyModal(c, send, loadCharacter)), btn('setjob', t('act_setjob'), () => jobModal(c, send, loadCharacter)),
+          btn('ban', t('act_ban'), () => banModal(c, send, loadCharacter, t('char_ban_hint')), 'red'))),
+      props.length ? h('div', { class: 'card' }, h('h3', { text: t('tab_properties') }), h('table', {}, props.map(p => h('tr', {}, h('td', {}, h('span', { class: 'badge', text: t('prop_' + p.type) })), h('td', { text: p.label }), h('td', { class: 'dim', text: propState(p) }))))) : null,
+      others.length ? h('div', { class: 'card' }, h('h3', { text: t('char_others') }), h('div', { class: 'actions' }, others.map(o => h('button', { class: 'btn small', text: `${o.firstname || ''} ${o.lastname || ''} (${o.citizenid})`, onclick: () => select(o.citizenid) })))) : null,
+      hist?.ok ? historyCard(cid, hist, loadCharacter) : null].filter(Boolean))
+  }
+  list.append(h('div', { class: 'empty', text: t('loading') }))
+  load()
+  loadCharacter()
+}
+
+/* ------------------------------------------------------------------ properties */
+const propState = p => p.type !== 'home' ? t('prop_safe', money(p.safe)) : p.kind === 'rented' ? t('prop_rented') : p.debt ? t('prop_mortgage', money(p.debt)) : t('prop_owned')
+async function viewProperties(box, token) {
+  box.append(h('div', { class: 'empty', text: t('loading') }))
+  const r = await call('properties')
+  if (token !== renderToken) return
+  if (!r.ok) return box.replaceChildren(h('div', { class: 'empty', text: errText(r) }))
+  const all = r.properties || [], old = r.old || []
+  const chips = h('div', { class: 'row wrap mt' }), table = h('div', {})
+  const search = h('input', { placeholder: t('search'), oninput: () => draw() })
+  function draw() {
+    const q = search.value.toLowerCase(), of = k => all.filter(p => !k || p.type === k)
+    chips.replaceChildren(...['', 'home', 'business', 'club'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
+    const rows = of(S.propType).filter(p => !q || `${p.label} ${p.name} ${p.owner}`.toLowerCase().includes(q))
+    table.replaceChildren(rows.length ? h('table', { class: 'mt' }, h('tr', {}, ['prop_type', 'name', 'prop_owner', 'prop_price', 'prop_state', ''].map(k => h('th', { text: k ? t(k) : '' }))),
+      rows.map(p => h('tr', {}, h('td', {}, h('span', { class: 'badge', text: t('prop_' + p.type) })), h('td', { text: p.label }), h('td', { text: `${p.name} (${p.owner})` }), h('td', { text: p.kind === 'rented' ? '-' : money(p.price) }), h('td', { class: 'dim', text: propState(p) }),
+        h('td', {}, h('div', { class: 'row' }, can('offline') && h('button', { class: 'btn small', text: t('prop_character'), onclick: () => openCharacter(p.owner) }),
+          h('button', { class: 'btn small red', text: t('prop_take'), onclick: () => confirmBox(`${t('prop_take')}: ${p.label}`, `${t('prop_take_q', p.label, p.name)} ${t(p.type === 'home' ? 'prop_take_home' : 'prop_take_safe')}`, async () => {
+            const x = await call('propertyTake', p.type, p.key, p.owner)
+            if (x.ok) { report(x); if (S.tab === 'properties') render() }
+            return x
+          }) }))))))
+      : h('div', { class: 'empty', text: t('empty') }))
+  }
+  if (!all.some(p => p.type === S.propType)) S.propType = ''
+  box.replaceChildren(...[old.length ? h('div', { class: 'card', text: t('prop_old', old.join(', ')) }) : null, search, chips, table].filter(Boolean))
+  draw()
 }
 
 /* ------------------------------------------------------------------ tools */
@@ -403,10 +615,11 @@ async function viewItems(box, token) {
     const rows = all.filter(i => (!S.itemCategory || catOf(i) === S.itemCategory) && (!q || `${i.name} ${i.label} ${catLabel(catOf(i))}`.toLowerCase().includes(q)))
       .sort((a, b) => catOf(a).localeCompare(catOf(b)) || a.name.localeCompare(b.name))
     table.replaceChildren(h('table', { class: 'mt' },
-      h('tr', {}, ['item_name', 'item_label', 'item_category', 'item_weight', 'item_stack', ''].map(k => h('th', { text: k ? t(k) : '' }))),
-      rows.map(i => h('tr', {}, h('td', { text: i.name }), h('td', { text: i.label }), h('td', {}, h('span', { class: i.category ? 'badge' : 'badge dim', text: catLabel(catOf(i)) })), h('td', { text: i.weight }), h('td', { text: i.stack }),
+      h('tr', {}, ['', 'item_label', 'item_name', 'item_category', 'item_weight', 'item_stack', ''].map(k => h('th', { text: k ? t(k) : '' }))),
+      rows.map(i => h('tr', {}, h('td', { class: 'piccell' }, itemPicture(i.name, i.image, catOf(i))), h('td', { text: i.label }), h('td', { class: 'dim', text: i.name }), h('td', {}, h('span', { class: i.category ? 'badge' : 'badge dim', text: catLabel(catOf(i)) })), h('td', { text: i.weight }), h('td', { text: i.stack }),
         h('td', { class: 'nowrap' }, h('div', { class: 'row' },
           h('button', { class: 'btn small', text: t('edit'), onclick: () => itemEditor(i) }),
+          h('button', { class: 'btn small', text: t('nit_copy_btn'), onclick: () => itemEditor(null, i) }),
           h('button', { class: 'btn small red', text: t('delete'), onclick: () => confirmBox(t('delete'), t('confirm_item_delete', i.name), async () => {
             const r = await call('itemDelete', i.name)
             if (!r.ok && r.err === 'err_item_in_use') {
@@ -439,25 +652,284 @@ async function viewItems(box, token) {
 const catOf = i => i.category || i.auto || 'misc'
 const catLabel = c => { const k = 'cat_' + c; const v = t(k); return v === k ? c : v }
 
-function itemEditor(item) {
-  const isNew = !item
-  modal({ title: t(isNew ? 'item_new' : 'item_edit'),
-    fields: [
-      { key: 'name', label: t('item_name'), value: item?.name || '', readonly: !isNew, max: 50 },
-      { key: 'label', label: t('item_label'), value: item?.label || '', max: 100 },
-      { key: 'weight', label: t('item_weight'), type: 'number', value: item?.weight ?? 100, min: 0 },
-      { key: 'stack', label: t('item_stack'), type: 'number', value: item?.stack ?? 10, min: 1 },
-      { key: 'category', label: t('item_category'), value: item?.category || '', list: (S.itemCategories || []).map(c => c), listLabel: catLabel, hint: t('item_category_hint') },
-      { key: 'description', label: t('item_desc'), value: item?.description || '', max: 1000 },
-      { key: 'image', label: t('item_image'), value: item?.image || '', max: 200 },
-      { key: 'degrade', label: t('item_degrade'), type: 'number', value: item?.degrade || 0, min: 0 },
-      { key: 'advanced', label: t('item_advanced'), type: 'textarea', rows: 9, value: item?.advanced || '', hint: t('item_hint') },
-    ],
-    onSubmit: async v => {
-      const r = await call('itemSave', v.name.trim(), { label: v.label, weight: v.weight, stack: v.stack, category: v.category.trim(), description: v.description, image: v.image, degrade: v.degrade, advanced: v.advanced }, isNew)
-      if (r.ok) { report(r); if (S.reloadItems) await S.reloadItems() }
+// The same picture the inventory shows, or an icon for its category when there is no file.
+const noImage = new Set()
+function itemPicture(name, image, category, size = 28) {
+  const file = image || name + '.webp'
+  const fallback = () => icon(PATHS['item_' + category] ? 'item_' + category : 'item_misc', Math.round(size * .7))
+  const box = h('div', { class: 'pic', style: `width:${size}px;height:${size}px` })
+  if (noImage.has(file)) { box.append(fallback()); return box }
+  const img = h('img', { alt: '', loading: 'lazy', draggable: false, src: /^https?:/.test(file) ? file : `https://cfx-nui-rsg-inventory/html/images/${encodeURI(file)}` })
+  img.onerror = () => { noImage.add(file); img.replaceWith(fallback()); if (box.onmissing) box.onmissing() }
+  box.append(img)
+  return box
+}
+
+/* ------------------------------------------------------------------ item editor */
+// What each kind of item starts with. adv is the part that goes into the JSON field.
+const EAT = { anim: ['mp_player_inteat@burger', 'mp_player_int_eat_burger', 49], prop: { model: 'prop_cs_burger_01', bone: 18905, pos: { x: 0.13, y: 0.05, z: 0.02 }, rot: { x: -50, y: 16, z: 60 } } }
+const DRINK = { anim: ['mp_player_intdrink', 'loop_bottle', 49], prop: { model: 'prop_ld_flow_bottle', bone: 18905, pos: { x: 0.12, y: 0.008, z: 0.03 }, rot: { x: 240, y: -60, z: 0 } } }
+const HEAL = { anim: ['missheistdockssetup1clipboard@idle_a', 'idle_a', 49] }
+const KINDS = {
+  food: { icon: 'food', label: 'cat_food', weight: 300, stack: 10, adv: { use: { hunger: 25, time: 2500, ...EAT } } },
+  drink: { icon: 'drink', label: 'cat_drink', weight: 500, stack: 10, adv: { use: { thirst: 30, time: 2500, ...DRINK } } },
+  medical: { icon: 'medical', label: 'cat_medical', weight: 50, stack: 10, adv: { use: { health: 25, time: 3000, ...HEAL } } },
+  weapon: { icon: 'weapon', label: 'cat_weapon', weight: 1000, single: true, prefix: 'weapon_', adv: { weapon: { hash: '' } } },
+  ammo: { icon: 'ammo', label: 'cat_ammo', weight: 12, stack: 250, prefix: 'ammo_', adv: {} },
+  attachment: { icon: 'attachment', label: 'cat_attachment', weight: 200, stack: 5, prefix: 'at_', adv: { component: { hash: '', weapons: {} } } },
+  container: { icon: 'container', label: 'cat_container', weight: 900, single: true, adv: { container: { slots: 10, weight: 15000 } } },
+  simple: { icon: 'misc', label: 'nit_simple', weight: 100, stack: 10, adv: {} },
+}
+const KIND_KEYS = ['use', 'weapon', 'component', 'container']
+const isObj = v => !!v && typeof v === 'object' && !Array.isArray(v)
+const clone = v => JSON.parse(JSON.stringify(v))
+const kindOf = i => KINDS[i.auto] ? i.auto : i.category === 'ammo' ? 'ammo' : 'simple'
+const ALL_WEAPONS = Object.entries(WEAPON_GROUPS).flatMap(([group, g]) => g.list.map(([name, hash, parts]) => ({ group, name, hash: 'WEAPON_' + hash, parts: (parts || []).map(p => 'COMPONENT_' + p) })))
+const weaponInfo = hash => ALL_WEAPONS.find(w => w.hash === String(hash || '').toUpperCase())
+
+function parseAdvanced(text) {
+  if (!text || !text.trim()) return {}
+  const v = JSON.parse(text)
+  if (Array.isArray(v) && !v.length) return {}
+  if (!isObj(v)) throw new Error('not an object')
+  return v
+}
+
+// item: the item to edit. from: an item to copy. Neither: an empty form that starts with the choice of kind.
+function itemEditor(item, from) {
+  const isNew = !item, src = item || from
+  const taken = new Set((S.items || []).map(i => i.name.toLowerCase()))
+  const v = { name: item?.name || '', label: src?.label || '', weight: src?.weight ?? 0, stack: src?.stack ?? 1, category: src?.category || '', description: src?.description || '',
+    image: from ? from.image || from.name + '.webp' : item?.image || '', degrade: src?.degrade || 0 }
+  let adv = {}, badJson = false
+  try { adv = parseAdvanced(src?.advanced) } catch { badJson = true }
+  let kind = src ? kindOf(src) : null
+  const own = { name: !isNew, label: !!src, weight: !!src, stack: !!src } // what the person typed is never overwritten
+  const kept = {}
+  const singleSlot = () => KINDS[kind].single && !adv.weapon?.throwable
+
+  /* small builders */
+  const field = (label, input, hint) => h('div', { class: 'fld' }, h('label', { text: label }), Object.assign(input, { ariaLabel: label }), hint && (typeof hint === 'string' ? h('div', { class: 'hint', text: hint }) : hint))
+  const number = (value, set, props = {}) => h('input', { type: 'number', min: 0, step: 1, value: value ?? 0, ...props, oninput: e => { set(e.target.value === '' ? NaN : Number(e.target.value)); sync() } })
+  const textBox = (value, set, props = {}) => h('input', { type: 'text', value: value ?? '', ...props, oninput: e => { set(e.target.value); sync() } })
+  const part = (key, name, value) => { // sets one value inside use, weapon, ...; undefined removes it
+    if (!isObj(adv[key])) adv[key] = {}
+    if (value === undefined) delete adv[key][name]
+    else adv[key][name] = value
+  }
+
+  const autoName = () => {
+    let base = v.label.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '')
+    if (!base) base = v.label.trim() ? 'item' : ''
+    if (!base) return ''
+    const prefix = KINDS[kind].prefix || ''
+    if (!base.startsWith(prefix)) base = prefix + base
+    base = base.slice(0, 45).replace(/_+$/, '')
+    let name = base
+    for (let n = 2; taken.has(name); n++) name = `${base}_${n}`
+    return name
+  }
+
+  /* fields that stay the same for every kind */
+  const nameHint = h('div', { class: 'hint' })
+  const nameBox = h('input', { type: 'text', value: v.name, maxLength: 50, readOnly: !isNew, oninput: e => { v.name = e.target.value.trim(); own.name = v.name !== ''; sync() } })
+  const labelBox = textBox(v.label, x => { v.label = x; own.label = x !== '' }, { maxLength: 100 })
+  const weightHint = h('div', { class: 'hint' })
+  const weightBox = number(v.weight, x => { v.weight = x; own.weight = true })
+  const stackBox = number(v.stack, x => { v.stack = x; own.stack = true }, { min: 1 })
+  const categoryList = h('datalist', { id: 'dl_category' }, (S.itemCategories || []).map(c => h('option', { value: c, label: catLabel(c) })))
+  const categoryBox = textBox(v.category, x => { v.category = x.trim() }, { maxLength: 40 })
+  categoryBox.setAttribute('list', 'dl_category')
+  const tryBox = h('input', { type: 'checkbox' })
+  const jsonErr = h('div', { class: 'err', text: badJson ? t('err_json') : '' })
+  const json = h('textarea', { rows: 9, maxLength: 20000, spellcheck: false, value: src?.advanced || '', oninput: () => {
+    try { adv = parseAdvanced(json.value); badJson = false } catch { badJson = true }
+    jsonErr.textContent = badJson ? t('err_json') : ''
+    if (!badJson) { drawKind(); sync() }
+  } })
+
+  /* fields per kind */
+  const effects = () => {
+    const effect = key => number(adv.use?.[key], x => part('use', key, x > 0 ? Math.round(x) : undefined), { max: 100 })
+    return [field(t('nit_hunger'), effect('hunger')), field(t('nit_thirst'), effect('thirst')), field(t('nit_health'), effect('health')),
+      field(t('nit_time'), number((adv.use?.time || 0) / 1000, x => part('use', 'time', x > 0 ? Math.round(x * 1000) : undefined), { step: 0.5 }))]
+  }
+  const FIELDS = {
+    food: effects, drink: effects, medical: effects, simple: () => [], ammo: () => [],
+    container: () => [field(t('nit_slots'), number(adv.container?.slots, x => part('container', 'slots', x), { min: 1 })),
+      field(t('nit_holds'), number((adv.container?.weight || 0) / 1000, x => part('container', 'weight', Math.round(x * 1000)), { step: 0.5 }))],
+    weapon: () => {
+      const hash = String(adv.weapon?.hash || '').toUpperCase(), info = weaponInfo(hash)
+      const pick = h('select', { onchange: () => {
+        const w = weaponInfo(pick.value), g = WEAPON_GROUPS[w?.group]
+        part('weapon', 'hash', pick.value)
+        if (w) {
+          if (!own.label) { v.label = w.name; labelBox.value = w.name; if (!own.name && !taken.has(pick.value.toLowerCase())) v.preset = pick.value.toLowerCase() }
+          if (!own.weight) v.weight = g.weight
+          if (g.clip) { part('weapon', 'ammo', adv.weapon.ammo ?? ammo[0]?.name); part('weapon', 'clip', g.clip); part('weapon', 'wear', adv.weapon.wear ?? 0.05) }
+          else for (const k of ['ammo', 'clip', 'wear']) part('weapon', k, undefined)
+        }
+        drawKind(); sync()
+      } }, h('option', { value: '', text: t('nit_choose') }),
+      hash && !info && h('option', { value: hash, text: hash }),
+      Object.entries(WEAPON_GROUPS).map(([key, g]) => h('optgroup', { label: t('nit_group_' + key) }, g.list.map(w => h('option', { value: 'WEAPON_' + w[1], text: w[0] })))))
+      pick.value = hash
+      const ammo = (S.items || []).filter(i => catOf(i) === 'ammo' || i.auto === 'ammo')
+      const out = [field(t('nit_weapon'), pick)]
+      if (hash && !adv.weapon.throwable && info?.group !== 'melee') {
+        const now = adv.weapon.ammo || ''
+        const ammoPick = h('select', { onchange: () => { part('weapon', 'ammo', ammoPick.value || undefined); sync() } }, h('option', { value: '', text: t('nit_ammo_none') }),
+          now && !ammo.some(a => a.name === now) && h('option', { value: now, text: now }), ammo.map(a => h('option', { value: a.name, text: `${a.label} (${a.name})` })))
+        ammoPick.value = now
+        out.push(field(t('nit_ammo'), ammoPick, t('nit_ammo_hint')), field(t('nit_clip'), number(adv.weapon.clip, x => part('weapon', 'clip', x > 0 ? Math.round(x) : undefined))))
+      }
+      return out
+    },
+    attachment: () => {
+      // Only attachments that fit a weapon that exists as an item. Picking one ticks every weapon it fits.
+      const weapons = (S.items || []).map(i => { try { return { item: i, hash: parseAdvanced(i.advanced).weapon?.hash } } catch { return { item: i } } }).filter(w => w.hash)
+      const fits = {}
+      for (const w of weapons) for (const c of weaponInfo(w.hash)?.parts || []) (fits[c] ||= []).push(w.item)
+      const hash = String(adv.component?.hash || '').toUpperCase()
+      const on = isObj(adv.component?.weapons) ? adv.component.weapons : {}
+      const pick = h('select', { onchange: () => {
+        part('component', 'hash', pick.value)
+        part('component', 'weapons', Object.fromEntries((fits[pick.value] || []).map(i => [i.name, true])))
+        if (!own.label && pick.value) { v.label = labelBox.value = `${COMPONENT_NAMES[pick.value.slice(10)]} (${fits[pick.value][0].label})` }
+        drawKind(); sync()
+      } }, h('option', { value: '', text: t('nit_choose') }), hash && !fits[hash] && h('option', { value: hash, text: hash }),
+      Object.keys(fits).sort((a, b) => COMPONENT_NAMES[a.slice(10)].localeCompare(COMPONENT_NAMES[b.slice(10)])).map(c => h('option', { value: c, text: `${COMPONENT_NAMES[c.slice(10)]}: ${fits[c].map(i => i.label).join(', ')}` })))
+      pick.value = hash
+      const names = [...new Set([...(fits[hash] || []).map(i => i.name), ...Object.keys(on)])]
+      const ticks = h('div', { class: 'ticks' }, names.map(n => h('label', {}, h('input', { type: 'checkbox', checked: !!on[n], onchange: e => {
+        const w = { ...(adv.component.weapons || {}) }
+        if (e.target.checked) w[n] = true
+        else delete w[n]
+        part('component', 'weapons', w); sync()
+      } }), weapons.find(w => w.item.name === n)?.item.label || n)))
+      return [h('div', { class: 'span' }, field(t('nit_part'), pick, Object.keys(fits).length ? null : t('nit_part_none'))), names.length ? h('div', { class: 'span fld' }, h('label', { text: t('nit_part_fits') }), ticks) : null]
+    },
+  }
+
+  /* layout */
+  const kinds = h('div', { class: 'kinds', role: 'group', 'aria-label': t('nit_what') })
+  const kindBox = h('div', { class: 'two' })
+  const categorySpot = h('div', { class: 'span' }), categoryMore = h('div', {})
+  const stackField = field(t('nit_stack'), stackBox)
+  const preview = h('div', { class: 'preview' }), previewPic = h('div', { class: 'bigpic' }), previewName = h('b', {}), previewSub = h('div', { class: 'dim' }), previewHint = h('div', { class: 'hint' })
+  preview.append(previewPic, previewName, previewSub, previewHint)
+  const categoryField = field(t('item_category'), categoryBox, t('item_category_hint'))
+  const more = h('details', {}, h('summary', { text: t('nit_more') }), categoryMore,
+    field(t('item_desc'), textBox(v.description, x => { v.description = x }, { maxLength: 1000 })),
+    field(t('item_image'), textBox(v.image, x => { v.image = x.trim() }, { maxLength: 200 }), t('nit_image_hint')),
+    field(t('item_degrade'), number(v.degrade, x => { v.degrade = x })),
+    field(t('item_advanced'), json, t('item_hint')), jsonErr)
+  if (badJson) more.open = true
+  const form = h('div', { class: 'itemform' }, h('div', {}, categoryList,
+    h('div', { class: 'two' }, field(t('nit_label'), labelBox), field(t('nit_name'), nameBox, nameHint)), kindBox,
+    h('div', { class: 'two' }, field(t('nit_weight'), weightBox, weightHint), stackField), more,
+    isNew && can('giveitem') && h('label', { class: 'try' }, tryBox, t('nit_try'))), preview)
+  const copyBox = h('select', { ariaLabel: t('nit_copy'), onchange: () => {
+    const source = (S.items || []).find(i => i.name === copyBox.value)
+    if (source) { S.modal.close(); itemEditor(null, source) }
+  } }, h('option', { value: '', text: t('nit_copy') }), isNew && (S.items || []).slice().sort((a, b) => a.label.localeCompare(b.label)).map(i => h('option', { value: i.name, text: `${i.label} (${i.name})` })))
+
+  function drawKinds() {
+    kinds.replaceChildren(...Object.entries(KINDS).map(([key, k]) => h('button', { class: kind === key ? 'kind on' : 'kind', type: 'button', 'aria-pressed': String(kind === key), onclick: () => setKind(key) },
+      icon('item_' + k.icon, 24), h('span', { text: t(k.label) }), kind === key && h('i', { text: '✓', 'aria-hidden': 'true' }))))
+    form.hidden = !kind
+    if (S.modal?.ok) S.modal.ok.disabled = !kind
+  }
+  function drawKind() {
+    if (!kind) return
+    kindBox.replaceChildren(...FIELDS[kind]().filter(Boolean), ...(kind === 'simple' ? [categorySpot] : []))
+    ;(kind === 'simple' ? categorySpot : categoryMore).append(categoryField)
+  }
+  function setKind(key) {
+    if (key === kind) return
+    if (kind) kept[kind] = adv
+    const rest = clone(adv)
+    for (const k of KIND_KEYS) delete rest[k]
+    adv = kept[key] || { ...rest, ...clone(KINDS[key].adv) }
+    kind = key
+    if (!own.weight) v.weight = KINDS[key].weight
+    if (!own.stack) v.stack = KINDS[key].stack || 1
+    if (!own.label) v.label = labelBox.value = ''
+    drawKinds(); drawKind(); sync()
+    labelBox.focus()
+  }
+
+  // Everything that follows from the values: name, hints, picture and JSON.
+  let picTimer = null, picKey = null
+  function sync() {
+    if (!kind) return
+    if (!own.name) {
+      v.name = v.preset && v.label === weaponInfo(v.preset)?.name && kind === 'weapon' ? v.preset : autoName()
+      nameBox.value = v.name
+    }
+    const clash = isNew && taken.has(v.name.toLowerCase())
+    nameHint.className = clash ? 'err flat' : 'hint'
+    nameHint.textContent = clash ? t('err_exists') : isNew ? t('nit_name_hint') : ''
+    if (document.activeElement !== weightBox) weightBox.value = v.weight
+    if (document.activeElement !== stackBox) stackBox.value = v.stack
+    stackField.hidden = singleSlot()
+    const each = Number.isFinite(v.weight) ? v.weight : 0, count = singleSlot() ? 1 : v.stack || 1
+    weightHint.textContent = count > 1 ? t('nit_stack_weight', ((each * count) / 1000).toLocaleString(undefined, { maximumFractionDigits: 2 })) : ''
+    if (document.activeElement !== json && !badJson) {
+      json.value = Object.keys(adv).length ? JSON.stringify(adv, null, 2) : ''
+    }
+    previewName.textContent = v.label || '…'
+    previewSub.textContent = `${each >= 1000 ? (each / 1000).toLocaleString() + ' kg' : each + ' g'}${count > 1 ? ` · ×${count}` : ''}`
+    clearTimeout(picTimer)
+    picTimer = setTimeout(() => {
+      const file = v.image || (v.name || 'x') + '.webp', key = `${file}|${kind}|${v.category}`
+      if (key === picKey) return
+      picKey = key
+      const missing = () => { previewHint.textContent = t('nit_no_picture', file) }
+      const pic = itemPicture(v.name || 'x', v.image, v.category || (kind === 'simple' ? 'misc' : kind), 96)
+      previewHint.textContent = ''
+      if (noImage.has(file)) missing()
+      pic.onmissing = () => { if (picKey === key) missing() }
+      previewPic.replaceChildren(pic)
+    }, 250)
+  }
+
+  function problem() {
+    const whole = (n, min) => Number.isInteger(n) && n >= min
+    if (badJson) return 'err_json'
+    if (!v.label.trim()) return 'err_form_label'
+    if (!/^[A-Za-z0-9_-]{1,50}$/.test(v.name)) return 'err_form_name'
+    if (isNew && taken.has(v.name.toLowerCase())) return 'err_exists'
+    if (!whole(v.weight, 0) || (!singleSlot() && !whole(v.stack, 1)) || !whole(v.degrade, 0)) return 'err_form_number'
+    if (v.category && !/^[A-Za-z0-9_-]+$/.test(v.category)) return 'err_form_category'
+    if (adv.weapon && !adv.weapon.hash) return 'err_form_weapon'
+    if (adv.component && (!adv.component.hash || !Object.keys(adv.component.weapons || {}).length)) return 'err_form_part'
+    if (adv.container && (!whole(adv.container.slots, 1) || !whole(adv.container.weight, 1))) return 'err_form_bag'
+  }
+
+  modal({ title: isNew ? t('item_new') : `${t('item_edit')}: ${item.label}`, wide: true, submit: t(isNew ? 'nit_create' : 'nit_save'),
+    custom: h('div', {}, h('div', { class: 'row kindhead' }, h('div', { class: 'grow dim', text: t('nit_what') }), isNew && !from && h('div', { class: 'copy' }, copyBox)), kinds, form),
+    onSubmit: async () => {
+      const err = problem()
+      if (err) { if (err === 'err_json') more.open = true
+        else if (err === 'err_form_label') labelBox.focus()
+        return { ok: false, err } }
+      // Ammo is only recognised by itself once a weapon uses it, so a new one gets its category here.
+      const category = v.category || (kind === 'ammo' && isNew ? 'ammo' : '')
+      const r = await call('itemSave', v.name, { label: v.label.trim(), weight: v.weight, stack: singleSlot() ? 1 : v.stack, category, description: v.description, image: v.image, degrade: v.degrade, advanced: Object.keys(adv).length ? JSON.stringify(adv) : '' }, isNew)
+      if (!r.ok) return r
+      noImage.delete(v.image || v.name + '.webp')
+      report(r)
+      if (tryBox.checked) {
+        const g = await call('act', 'giveitem', S.d.self.id, { item: v.name, count: 1 })
+        if (!g.ok) toast(`${t('act_giveitem')}: ${errText(g)}`, false)
+      }
+      if (S.reloadItems) await S.reloadItems()
       return r
     } })
+  drawKinds(); drawKind(); sync()
+  if (kind) labelBox.focus()
+  else kinds.firstChild.focus()
 }
 
 /* ------------------------------------------------------------------ bans */
@@ -576,7 +1048,7 @@ window.addEventListener('message', e => {
     S.labels = m.labels || {}
     S.d = m.data
     S.tools = m.data.tools || {}
-    S.tab = 'dashboard'; S.sel = null; S.detail = null; S.items = null; S.itemNames = null
+    S.tab = 'dashboard'; S.sel = null; S.detail = null; S.items = null; S.itemNames = null; S.history = null; S.repSel = null; S.repText = ''; S.repClosed = false; S.charSel = null
     root.hidden = false
     render()
   } else if (m.action === 'hide') {
@@ -590,6 +1062,12 @@ window.addEventListener('message', e => {
     el.hidden = false
     clearTimeout(bannerTimer)
     bannerTimer = setTimeout(() => { el.hidden = true }, 10000)
+  } else if (m.action === 'reports') {
+    if (!S.d) return
+    S.d.reports = m.waiting
+    const badge = document.getElementById('waiting')
+    if (badge) { badge.textContent = m.waiting || ''; badge.hidden = !m.waiting }
+    if (S.tab === 'reports' && S.reloadReports) S.reloadReports(m.id)
   } else if (m.action === 'coords') {
     const el = document.getElementById('coords')
     if (m.hide) { el.hidden = true; return }

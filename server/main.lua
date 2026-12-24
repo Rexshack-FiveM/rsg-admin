@@ -38,6 +38,14 @@ function Admin.text(v, max)
     return v
 end
 
+-- At most max characters (not bytes), so a letter of several bytes is never cut in half.
+function Admin.cut(v, max)
+    v = tostring(v or '')
+    local n = utf8.len(v)
+    if not n then return v:sub(1, max) end
+    return n > max and v:sub(1, utf8.offset(v, max + 1) - 1) or v
+end
+
 function Admin.int(v, min, max)
     if type(v) ~= 'number' then return nil end
     local n = math.tointeger(v)
@@ -52,7 +60,7 @@ Admin.license = license
 ---------------------------------------------------------------- audit log
 function Admin.log(src, action, target, details)
     local name = src == 0 and 'console' or (GetPlayerName(src) or '?')
-    target, details = tostring(target or ''):sub(1, 120), tostring(details or ''):sub(1, 500)
+    target, details = Admin.cut(target, 120), Admin.cut(details, 500)
     MySQL.insert('INSERT INTO rsg_admin_logs (admin, license, action, target, details, created) VALUES (?, ?, ?, ?, ?, ?)',
         { name, src == 0 and 'console' or license(src), action, target, details, os.time() })
     local level = Config.WebhookLevels[action] or Config.WebhookLevels[action:match('^(%w+):')] or 'admin'
@@ -119,31 +127,33 @@ local ACT = {}
 
 ACT['goto'] = function(src, id)
     if id == src then return fail('err_self') end
-    if GetPlayerRoutingBucket(src) ~= GetPlayerRoutingBucket(id) then return fail('err_bucket') end
-    local c, mine = coordsOf(id), coordsOf(src)
+    local bucket, c, mine = GetPlayerRoutingBucket(id), coordsOf(id), Visit.outside(src)
+    if bucket ~= 0 and not core:GetCitizenId(id) then return fail('err_nochar') end -- making a character
     if not c or not mine then return fail('err_player') end
+    local visit = bucket ~= 0 and bucket ~= GetPlayerRoutingBucket(src)
+    if not Visit.place(src, vector3(c.x, c.y, c.z + 0.5), bucket) then return fail('err_player') end
     returns[src] = mine
-    TriggerClientEvent('rsg-admin:client:teleport', src, c.x, c.y, c.z + 0.5)
+    if visit then exports['rsg-core']:Notify(src, { description = L('visit_info'), type = 'info', icon = 'home', duration = 10000 }) end
     return { ok = true }
 end
 
 ACT.bring = function(src, id)
     if id == src then return fail('err_self') end
-    if GetPlayerRoutingBucket(src) ~= GetPlayerRoutingBucket(id) then return fail('err_bucket') end
-    local c, theirs = coordsOf(src), coordsOf(id)
+    local bucket = GetPlayerRoutingBucket(src)
+    if bucket ~= 0 and bucket ~= GetPlayerRoutingBucket(id) then return fail('err_bring_inside') end -- they could not get out again
+    if GetPlayerRoutingBucket(id) ~= 0 and not core:GetCitizenId(id) then return fail('err_nochar') end
+    local c, theirs = coordsOf(src), Visit.outside(id)
     if not c or not theirs then return fail('err_player') end
+    if not Visit.place(id, vector3(c.x, c.y, c.z + 0.5), bucket) then return fail('err_player') end
     returns[id] = theirs
-    Admin.grace(id)
-    TriggerClientEvent('rsg-admin:client:teleport', id, c.x, c.y, c.z + 0.5)
     return { ok = true }
 end
 
 ACT['return'] = function(src, id)
     local back = returns[id]
     if not back then return fail('err_no_return') end
+    if not Visit.place(id, back, 0) then return fail('err_player') end
     returns[id] = nil
-    Admin.grace(id)
-    TriggerClientEvent('rsg-admin:client:teleport', id, back.x, back.y, back.z)
     return { ok = true }
 end
 
@@ -151,7 +161,10 @@ ACT.spectate = function(src, id)
     if id == src then return fail('err_self') end
     local c = coordsOf(id)
     if not c then return fail('err_player') end
-    return { ok = true, x = c.x, y = c.y, z = c.z }
+    if GetPlayerRoutingBucket(id) ~= 0 and not core:GetCitizenId(id) then return fail('err_nochar') end
+    local back = Visit.spectate(src, id)
+    if not back then return fail('err_nochar') end
+    return { ok = true, x = c.x, y = c.y, z = c.z, back = { x = back.x, y = back.y, z = back.z } }
 end
 
 ACT.freeze = function(src, id)
@@ -188,11 +201,13 @@ ACT.warn = function(src, id, data)
     if not text then return fail('err_text') end
     TriggerClientEvent('rsg-admin:client:banner', id, text, 'warn')
     exports['rsg-core']:Notify(id, { description = L('warned', text), type = 'warn', priority = true, duration = 12000 })
+    Admin.record(license(id), GetPlayerName(id), 'warn', text, GetPlayerName(src))
     return { ok = true, detail = text }
 end
 
 ACT.kick = function(src, id, data)
     local reason = Admin.text(data and data.reason, 200) or L('no_reason')
+    Admin.record(license(id), GetPlayerName(id), 'kick', reason, GetPlayerName(src))
     DropPlayer(id, L('kicked', reason))
     return { ok = true, detail = reason }
 end
@@ -287,7 +302,7 @@ Admin.reg('open', nil, function(src)
     return {
         ok = true, level = l, can = can, self = { id = src, name = GetPlayerName(src) or '?' }, jobs = jobList(),
         vehicles = Config.QuickVehicles, locations = Admin.locationList(), refresh = Config.PlayerRefresh,
-        inventory = inventoryRunning(), maxMoney = Config.MaxMoney,
+        inventory = inventoryRunning(), maxMoney = Config.MaxMoney, reports = Admin.reportsWaiting(),
     }
 end)
 
@@ -321,6 +336,7 @@ end)
 -- Your own tools run on your client; the server only says yes and writes the log.
 Admin.reg('tool', nil, function(src, name, detail)
     if type(name) ~= 'string' or Config.Levels[name] == nil or not allowed(src, name) then return fail('err_denied') end
+    if name == 'teleport' then Visit.home(src) end -- out of an interior
     if name ~= 'coords' then Admin.log(src, 'tool:' .. name, '', type(detail) == 'string' and detail:sub(1, 200) or '') end
     return { ok = true }
 end)
@@ -328,7 +344,7 @@ end)
 Admin.reg('spectatePos', 'spectate', function(src, id)
     id = Admin.int(id, 1, 65535)
     local c = id and GetPlayerName(id) and coordsOf(id)
-    if not c then return fail('err_player') end
+    if not c or not Visit.follow(src, id) then return fail('err_player') end
     return { ok = true, x = c.x, y = c.y, z = c.z }
 end)
 
