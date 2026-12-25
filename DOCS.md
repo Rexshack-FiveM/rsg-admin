@@ -99,3 +99,18 @@ Reports, history and notes, Characters, Properties, interiors. Fixed: `economySt
 
 ## 1.10.0
 New item form by kind, copy, pictures in the list (see Items editor). No changes to the server callbacks, database or config.
+
+## 1.10.1: economy balance
+The Economy tab shows how much money was created for every dollar removed, with the limits of rsg-economy's balance check, and the money kept in savings, company accounts, bank vaults and stashes (also as a line in the circulation graph). Needs rsg-economy 1.3.0; with an older version these parts stay hidden or empty.
+
+## 1.11.0: automatic balance
+New card in the Economy tab for the automatic balance of rsg-economy 1.4.0 (hidden with an older version). Callbacks: `economyAuto()` and `economyAutoAct(action, value)` with `mode`, `check`, `resume`, `approve`, `dismiss`, `undo`, `lock` and `reset`, all level 2 (`Config.Levels.economy`) and in the admin log as `economy`.
+
+## 1.11.1
+The Economy tab has a name for the chop shop (rsg-chopshop).
+
+## 1.12.0
+The Properties tab also shows the weapons plant (rsg-weaponplant) and can take it back.
+
+## 1.13.0
+The Properties tab also shows the import and export company (rsg-importexport) and can take it back.

@@ -16,7 +16,7 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 - **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer), sorted into categories with filter buttons and pictures. A new item starts with what it is (food, drink, medical, weapon, ammo, attachment, container or something else) and only asks what matters for that; copying an existing item works too.
 - **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.
 - **Logs**: searchable, paged audit log of every staff action.
-- **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions (needs rsg-economy; level 2).
+- **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions, and the automatic balance: approve, undo or lock its changes, or switch it to automatic or off (needs rsg-economy; level 2).
 - **Anti-cheat**: players with strikes (clear them), detections of the last 24 hours, recent detections (needs rsg-anticheat; level 2).
 - **Server**: announcements, resource start/stop/restart, world density sliders.
 - 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro (`rsg_locale` convar).
@@ -51,6 +51,9 @@ Set `set rsg_webhook_admin "https://discord.com/api/webhooks/..."` (or the defau
 - Fixed: adding and removing teleport locations, and the graphs in the Economy tab, did not work from the panel.
 - Fixed: stopping the resource while spectating left you frozen.
 
+## 1.11.1
+The Economy tab has a name for the chop shop (rsg-chopshop).
+
 ## Support
 - https://buymeacoffee.com/rexshack
 - https://rexshack.tebex.store
@@ -60,3 +63,9 @@ Messages to the player now use rsg-core's notification system (needs rsg-core 2.
 
 ## 1.10.0
 New items are made with a simple form instead of JSON: choose the kind, type the name, change the suggested values. Weapons and attachments are picked from a list, every item can be copied, and the list shows pictures. The JSON field is still there under More options. Only rsg-admin has to be updated.
+
+## 1.12.0
+The Properties tab also shows the weapons plant (rsg-weaponplant) and can take it back.
+
+## 1.13.0
+The Properties tab also shows the import and export company (rsg-importexport) and can take it back.

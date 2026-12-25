@@ -39,3 +39,24 @@ Admin.reg('economyTreasury', 'economy', function(src, amount, reason)
     Admin.log(src, 'treasury', ('%+d'):format(amount), reason)
     return { ok = true }
 end)
+
+-- Automatic balance of rsg-economy (1.4.0 or newer).
+Admin.reg('economyAuto', 'economy', function()
+    local e = eco()
+    if not e then return fail('err_no_economy') end
+    local ok, auto = pcall(function() return e:GetAuto() end)
+    return { ok = true, auto = ok and auto or nil }
+end)
+
+local ACTS = { mode = 'string', lock = 'string', check = 'none', resume = 'none', reset = 'none', approve = 'number', dismiss = 'number', undo = 'number' }
+Admin.reg('economyAutoAct', 'economy', function(src, action, value)
+    local e = eco()
+    if not e then return fail('err_no_economy') end
+    local kind = type(action) == 'string' and ACTS[action]
+    if not kind or kind ~= 'none' and type(value) ~= kind then return fail('err_value') end
+    if kind == 'none' then value = nil elseif kind == 'string' then value = value:sub(1, 40) end
+    local ok, err = e:AutoAction(action, value, GetPlayerName(src))
+    if not ok then return fail(err or 'err_value') end
+    Admin.log(src, 'economy', 'auto ' .. action, tostring(value or ''))
+    return { ok = true }
+end)

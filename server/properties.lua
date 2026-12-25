@@ -1,7 +1,7 @@
 -- Properties tab: homes, businesses and nightclubs that belong to a player. Each resource lists and releases its own.
 local core, fail = exports['rsg-core'], Admin.fail
-local SOURCES = { home = 'rsg-housing', business = 'rsg-business', club = 'rsg-nightclubs' }
-local ORDER = { 'home', 'business', 'club' }
+local SOURCES = { home = 'rsg-housing', business = 'rsg-business', club = 'rsg-nightclubs', plant = 'rsg-weaponplant', company = 'rsg-importexport' }
+local ORDER = { 'home', 'business', 'club', 'plant', 'company' }
 
 local function ask(kind, name, ...)
     local res, args = SOURCES[kind], table.pack(...)

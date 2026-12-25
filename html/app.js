@@ -503,7 +503,7 @@ async function viewProperties(box, token) {
   const search = h('input', { placeholder: t('search'), oninput: () => draw() })
   function draw() {
     const q = search.value.toLowerCase(), of = k => all.filter(p => !k || p.type === k)
-    chips.replaceChildren(...['', 'home', 'business', 'club'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
+    chips.replaceChildren(...['', 'home', 'business', 'club', 'plant', 'company'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
     const rows = of(S.propType).filter(p => !q || `${p.label} ${p.name} ${p.owner}`.toLowerCase().includes(q))
     table.replaceChildren(rows.length ? h('table', { class: 'mt' }, h('tr', {}, ['prop_type', 'name', 'prop_owner', 'prop_price', 'prop_state', ''].map(k => h('th', { text: k ? t(k) : '' }))),
       rows.map(p => h('tr', {}, h('td', {}, h('span', { class: 'badge', text: t('prop_' + p.type) })), h('td', { text: p.label }), h('td', { text: `${p.name} (${p.owner})` }), h('td', { text: p.kind === 'rented' ? '-' : money(p.price) }), h('td', { class: 'dim', text: propState(p) }),
@@ -1149,9 +1149,62 @@ function lineChart(xs, series, bucket) {
   return h('div', {}, legend, svg, read)
 }
 
+// Automatic balance of rsg-economy: mode, today's suggestion, pay and prices with their locks, and what was changed.
+const ecoPct = f => { const v = Math.round((f - 1) * 1000) / 10; return `${v > 0 ? '+' : ''}${v}%` }
+const ecoName = name => t('eco_k_' + name.replace('rsg-', ''))
+function autoCard(a) {
+  const act = async (action, value) => { const r = report(await call('economyAutoAct', action, value)); if (S.tab === 'economy') render(); return r }
+  const button = (key, cls, action, value) => h('button', { class: 'btn small ' + cls, text: t(key), onclick: e => { e.currentTarget.disabled = true; act(action, value) } })
+  const ask = (key, text, action, value) => h('button', { class: 'btn small', text: t(key), onclick: () => modal({ title: t(key), text: t(text), submit: t('confirm'), onSubmit: () => act(action, value) }) })
+  const card = h('div', { class: 'card' }, h('div', { class: 'row wrap' }, h('h3', { class: 'grow', text: t('eco_auto') }),
+    ['off', 'suggest', 'auto'].map(m => {
+      const on = a.mode === m
+      return h('button', { class: on ? 'btn on' : 'btn', 'aria-pressed': String(on), text: (on ? '\u2713 ' : '') + t('eco_auto_' + m), onclick: () => {
+        if (on) return
+        if (m === 'auto') modal({ title: t('eco_auto_auto'), text: t('eco_auto_sure', a.step, a.max), submit: t('confirm'), onSubmit: () => act('mode', m) })
+        else act('mode', m)
+      } })
+    })))
+  card.append(h('div', { class: 'dim', text: t('eco_auto_hint', a.days, a.step, a.max) }))
+
+  const r = a.result
+  if (a.paused) {
+    card.append(h('div', { class: 'row wrap mt' }, h('span', { class: 'badge bad', text: '! ' + t('eco_auto_paused') }),
+      h('span', { class: 'grow', text: r?.who ? t('eco_auto_r_paused', r.who, money(r.amount)) : '' }), ask('eco_auto_resume', 'eco_auto_resume_sure', 'resume')))
+  } else if (a.mode !== 'off') {
+    const args = { wait: r && [r.players, a.minPlayers, r.days, a.minDays, money(Math.max(r.created, r.removed)), money(a.minMoney)], one: r && [`${r.share}%`] }
+    card.append(h('div', { class: 'row wrap mt' }, h('span', { class: 'grow' }, r ? t('eco_auto_r_' + r.code, ...(args[r.code] || [])) : t('eco_auto_r_none'),
+      a.last ? h('span', { class: 'dim', text: ` (${fmtTime(a.last)})` }) : null), button('eco_auto_check', '', 'check')))
+  }
+
+  const p = a.pending
+  const reason = i => (i.ratio === undefined ? '' : t('eco_auto_why', `$${i.ratio}`)) + (i.hour ? ' ' + t('eco_auto_why_pay', money(i.hour), money(i.target)) : '')
+  if (p && a.mode !== 'off' && !a.paused) {
+    card.append(h('div', { class: 'card mt' }, h('div', { class: 'row wrap' },
+      h('div', { class: 'grow' }, h('div', { class: 'big', text: `${ecoName(p.name)}: ${ecoPct(p.old)} \u2192 ${ecoPct(p.new)}` }), h('div', { class: 'dim', text: reason(p.info) })),
+      button('eco_auto_approve', 'primary', 'approve', p.id), button('eco_auto_dismiss', '', 'dismiss', p.id))))
+  }
+
+  const th = keys => h('tr', {}, keys.map(k => h('th', { text: k ? t(k) : '' })))
+  card.append(h('table', { class: 'mt' }, th(['eco_auto_what', 'eco_auto_hour', 'eco_auto_target', 'eco_auto_now', '']),
+    a.list.map(k => h('tr', {}, h('td', { text: ecoName(k.name) }), h('td', { class: k.hour ? '' : 'dim', text: k.hour ? money(k.hour) : k.target ? t('eco_auto_few') : '-' }),
+      h('td', { class: 'dim', text: k.target ? money(k.target) : '-' }), h('td', { text: ecoPct(k.factor) }),
+      h('td', {}, button(k.locked ? 'eco_auto_unlock' : 'eco_auto_lock', '', 'lock', k.name), k.locked ? h('span', { class: 'badge', text: t('eco_auto_locked') }) : null)))))
+  card.append(h('div', { class: 'dim', text: t('eco_auto_est') }))
+
+  if (a.history.length) {
+    card.append(h('table', { class: 'mt' }, th(['eco_when', 'eco_auto_what', 'eco_auto_change', 'eco_reason', 'eco_auto_status', '']),
+      a.history.map(x => h('tr', {}, h('td', { class: 'dim', text: fmtTime(x.changed) }), h('td', { text: ecoName(x.name) }), h('td', { text: `${ecoPct(x.old)} \u2192 ${ecoPct(x.new)}` }),
+        h('td', { class: 'dim', text: reason(x.info) }), h('td', {}, h('span', { class: 'badge', text: t('eco_auto_s_' + x.status) }), x.who && x.who !== 'automatic' ? ` ${x.who}` : ''),
+        h('td', {}, x.status === 'applied' ? button('eco_auto_undo', '', 'undo', x.id) : null)))))
+  }
+  if (a.list.some(k => k.factor !== 1)) card.append(h('div', { class: 'mt' }, ask('eco_auto_reset', 'eco_auto_reset_sure', 'reset')))
+  return card
+}
+
 async function viewEconomy(box, token) {
   const hours = S.ecoHours || 24
-  const [res, statsRes] = await Promise.all([call('economy', hours), call('economyStats', hours)])
+  const [res, statsRes, autoRes] = await Promise.all([call('economy', hours), call('economyStats', hours), call('economyAuto')])
   if (token !== renderToken) return
   if (!res?.ok) return box.append(h('div', { class: 'card', text: errText(res) }))
   const o = res.overview, st = o.settings, sup = o.supply
@@ -1162,6 +1215,16 @@ async function viewEconomy(box, token) {
     stat(t('eco_characters'), String(sup.characters || 0), 'user'),
     stat(t('eco_net'), (net >= 0 ? '+' : '-') + money(Math.abs(net)), 'clock')))
   box.append(h('div', { class: 'dim', text: t('eco_supply_hint', money(sup.cash), money(sup.bank)) }))
+  if (sup.held !== undefined) box.append(h('div', { class: 'dim', text: t('eco_held', money(sup.held)) }))
+  if (o.watch && (o.created.total || o.removed.total)) {
+    const ratio = (o.created.total || 0) / Math.max(1, o.removed.total || 0)
+    const state = ratio > o.watch.max ? 'eco_bal_high' : ratio < o.watch.min ? 'eco_bal_low' : 'eco_bal_ok'
+    box.append(h('div', { class: 'card' }, h('h3', { text: t('eco_balance') }),
+      h('div', { text: t('eco_bal_ratio', '$' + (ratio < 100 ? ratio.toFixed(2) : Math.round(ratio))) }),
+      h('div', { class: 'dim', text: t(state, '$' + (state === 'eco_bal_high' ? o.watch.max : o.watch.min), '$' + o.watch.max) })))
+  }
+
+  if (autoRes?.ok && autoRes.auto) box.append(autoCard(autoRes.auto))
 
   const range = h('div', { class: 'row' }, h('h3', { class: 'grow', text: t('eco_graphs') }),
     [[24, 'eco_r24'], [168, 'eco_r7'], [720, 'eco_r30']].map(([n, k]) => h('button', { class: n === hours ? 'btn on' : 'btn', text: t(k), onclick: () => { S.ecoHours = n; render() } })))
@@ -1181,7 +1244,8 @@ async function viewEconomy(box, token) {
         gcard(t('eco_g_supply'), lineChart(hx, [
           { label: t('eco_g_total'), color: '#6d8dff', values: gs.history.map(p => p.cash + p.bank) },
           { label: t('eco_g_cash'), color: '#fbbf24', values: gs.history.map(p => p.cash) },
-          { label: t('eco_g_bank'), color: '#a78bfa', values: gs.history.map(p => p.bank) }], 3600)),
+          { label: t('eco_g_bank'), color: '#a78bfa', values: gs.history.map(p => p.bank) },
+          { label: t('eco_g_held'), color: '#fb923c', values: gs.history.map(p => p.held || 0) }], 3600)),
         gcard(t('eco_g_treasury'), lineChart(hx, [{ label: t('eco_treasury'), color: '#fbbf24', values: gs.history.map(p => p.treasury) }], 3600))))
     } else box.append(gcard(t('eco_g_supply'), wait))
   }

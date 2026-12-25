@@ -62,7 +62,7 @@ RegisterNUICallback('close', function(_, cb) close() cb({}) end)
 local FORWARD = {
     players = true, player = true, act = true, logs = true, bans = true, banId = true, unban = true, items = true, itemSave = true,
     itemDelete = true, serverinfo = true, announce = true, resources = true, resourceAct = true, density = true, setDensity = true,
-    economy = true, economySet = true, economyTreasury = true, anticheat = true, anticheatClear = true, economyStats = true, locationAdd = true, locationDelete = true,
+    economy = true, economySet = true, economyTreasury = true, anticheat = true, anticheatClear = true, economyStats = true, economyAuto = true, economyAutoAct = true, locationAdd = true, locationDelete = true,
     reports = true, report = true, reportClaim = true, reportReply = true, reportClose = true, history = true, noteAdd = true, historyDelete = true,
     characters = true, character = true, characterAct = true, properties = true, propertyTake = true,
 }
