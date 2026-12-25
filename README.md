@@ -69,3 +69,6 @@ The Properties tab also shows the weapons plant (rsg-weaponplant) and can take i
 
 ## 1.13.0
 The Properties tab also shows the import and export company (rsg-importexport) and can take it back.
+
+## 1.13.1
+The automatic balance in the Economy tab has a name for fishing (rsg-fishing).
