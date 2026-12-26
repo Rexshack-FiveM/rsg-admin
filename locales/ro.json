@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Jaf la bijuterie",
   "eco_k_paletoheist": "Jaf la banca din Paleto Bay",
   "eco_k_casinoheist": "Jaf la cazinou",
-  "eco_k_kortzheist": "Jaf la Kortz Center"
+  "eco_k_kortzheist": "Jaf la Kortz Center",
+  "dirty": "Bani murdari",
+  "prop_carwash": "Spălătorie auto",
+  "prop_weedshop": "Magazin de canabis",
+  "eco_k_carwash": "Comenzi ale spălătoriei",
+  "eco_k_weedshop": "Livrări ale magazinului de canabis",
+  "prop_helitours": "Tururi cu elicopterul",
+  "eco_k_helitours": "Tururi cu elicopterul efectuate"
 }

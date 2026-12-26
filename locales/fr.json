@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Braquage de la bijouterie",
   "eco_k_paletoheist": "Braquage de la banque de Paleto Bay",
   "eco_k_casinoheist": "Braquage du casino",
-  "eco_k_kortzheist": "Braquage du Kortz Center"
+  "eco_k_kortzheist": "Braquage du Kortz Center",
+  "dirty": "Argent sale",
+  "prop_carwash": "Station de lavage",
+  "prop_weedshop": "Boutique de cannabis",
+  "eco_k_carwash": "Commandes de la station de lavage",
+  "eco_k_weedshop": "Tournées de la boutique de cannabis",
+  "prop_helitours": "Visites en hélicoptère",
+  "eco_k_helitours": "Visites en hélicoptère effectuées"
 }

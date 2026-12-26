@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Juwelierraub",
   "eco_k_paletoheist": "Bankraub in Paleto Bay",
   "eco_k_casinoheist": "Casinoraub",
-  "eco_k_kortzheist": "Kortz-Center-Raub"
+  "eco_k_kortzheist": "Kortz-Center-Raub",
+  "dirty": "Schwarzgeld",
+  "prop_carwash": "Autowaschanlage",
+  "prop_weedshop": "Cannabisladen",
+  "eco_k_carwash": "Abholaufträge der Waschanlage",
+  "eco_k_weedshop": "Lieferrunden des Cannabisladens",
+  "prop_helitours": "Hubschrauber-Rundflüge",
+  "eco_k_helitours": "Geflogene Rundflüge"
 }

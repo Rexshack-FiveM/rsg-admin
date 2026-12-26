@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Ληστεία κοσμηματοπωλείου",
   "eco_k_paletoheist": "Ληστεία τράπεζας στο Paleto Bay",
   "eco_k_casinoheist": "Ληστεία καζίνο",
-  "eco_k_kortzheist": "Ληστεία Kortz Center"
+  "eco_k_kortzheist": "Ληστεία Kortz Center",
+  "dirty": "Βρώμικο χρήμα",
+  "prop_carwash": "Πλυντήριο αυτοκινήτων",
+  "prop_weedshop": "Κατάστημα κάνναβης",
+  "eco_k_carwash": "Παραλαβές πλυντηρίου",
+  "eco_k_weedshop": "Διανομές καταστήματος κάνναβης",
+  "prop_helitours": "Ξεναγήσεις με ελικόπτερο",
+  "eco_k_helitours": "Πτήσεις ξενάγησης"
 }

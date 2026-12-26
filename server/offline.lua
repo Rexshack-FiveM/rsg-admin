@@ -61,7 +61,7 @@ local ACT = {}
 
 ACT.money = function(src, cid, data)
     local amount, mode = Admin.int(data.amount, 1, Config.MaxMoney), data.mode
-    if (data.account ~= 'cash' and data.account ~= 'bank') or not amount or (mode ~= 'add' and mode ~= 'remove') then return fail('err_amount') end
+    if (data.account ~= 'cash' and data.account ~= 'bank' and data.account ~= 'dirty') or not amount or (mode ~= 'add' and mode ~= 'remove') then return fail('err_amount') end
     local ok, err = core:OfflineMoney(cid, data.account, mode == 'add' and amount or -amount, 'admin')
     if not ok then return fail(ERR[err] or 'err_generic') end
     return { ok = true, detail = ('%s %s %d'):format(mode, data.account, amount) }

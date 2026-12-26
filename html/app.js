@@ -270,7 +270,7 @@ function renderDetail() {
   const info = [
     [t('id'), p.id], [t('name'), p.name], [t('ping'), `${p.ping} ms`], [t('character'), p.char?.trim() || t('no_character')], [t('citizen_id'), p.citizenid || '-'],
     [t('job'), p.job ? `${p.job} (${p.grade})` : '-'],
-    [t('cash'), p.money ? money(p.money.cash) : '-'], [t('bank'), p.money ? money(p.money.bank) : '-'],
+    [t('cash'), p.money ? money(p.money.cash) : '-'], [t('bank'), p.money ? money(p.money.bank) : '-'], [t('dirty'), p.money ? money(p.money.dirty || 0) : '-'],
     [t('health'), p.dead ? t('dead') : (p.health ?? '-')], [t('coords'), c ? `${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}` : '-'], [t('bucket'), p.bucket],
   ]
   const needs = p.hunger !== undefined ? h('div', { class: 'grid c2 mt' },
@@ -329,7 +329,7 @@ function jobModal(p, send = (a, v) => call('act', a, p.id, v), after = () => loa
 }
 function moneyModal(p, send = (a, v) => call('act', a, p.id, v), after = () => loadDetail(p.id, true)) {
   modal({ title: `${t('act_money')}: ${p.name}`,
-    fields: [{ key: 'account', label: t('account'), type: 'select', options: [{ value: 'cash', label: t('cash') }, { value: 'bank', label: t('bank') }] },
+    fields: [{ key: 'account', label: t('account'), type: 'select', options: [{ value: 'cash', label: t('cash') }, { value: 'bank', label: t('bank') }, { value: 'dirty', label: t('dirty') }] },
       { key: 'mode', label: t('mode'), type: 'select', options: [{ value: 'add', label: t('mode_add') }, { value: 'remove', label: t('mode_remove') }] },
       { key: 'amount', label: t('amount'), type: 'number', min: 1, value: 1000 }],
     onSubmit: async v => { const r = await send('money', v); if (r.ok) { report(r); after() } return r } })
@@ -472,9 +472,9 @@ function viewCharacters(box, token) {
     const send = (action, data) => call('characterAct', cid, action, data)
     const btn = (key, label, fn, cls = '') => can(key) ? h('button', { class: `btn ${cls}`, text: label, onclick: fn }) : null
     const info = [[t('character'), c.name], [t('citizen_id'), cid], [t('char_seen'), c.online ? `${t('char_online')} [${c.online}]` : fmtTime(c.seen)], [t('job'), c.job ? `${c.job} (${c.grade})` : '-'],
-      [t('char_jobs'), (c.jobs || []).join(', ') || '-'], [t('cash'), money(c.money?.cash)], [t('bank'), money(c.money?.bank)], [t('health'), c.dead ? t('dead') : '-'],
+      [t('char_jobs'), (c.jobs || []).join(', ') || '-'], [t('cash'), money(c.money?.cash)], [t('bank'), money(c.money?.bank)], [t('dirty'), money(c.money?.dirty || 0)], [t('health'), c.dead ? t('dead') : '-'],
       [t('coords'), pos ? `${pos.x.toFixed(1)}, ${pos.y.toFixed(1)}, ${pos.z.toFixed(1)}` : '-'], [t('identifier'), c.license]]
-    if (!c.dead) info.splice(7, 1)
+    if (!c.dead) info.splice(8, 1)
     const props = c.properties || [], others = c.others || []
     detail.replaceChildren(...[
       h('div', { class: 'card' }, h('h3', { text: c.name }), h('div', { class: 'kv' }, info.flatMap(([k, v]) => [h('div', { class: 'k', text: k }), h('div', { class: 'v', text: String(v) })]))),
@@ -503,7 +503,7 @@ async function viewProperties(box, token) {
   const search = h('input', { placeholder: t('search'), oninput: () => draw() })
   function draw() {
     const q = search.value.toLowerCase(), of = k => all.filter(p => !k || p.type === k)
-    chips.replaceChildren(...['', 'home', 'business', 'club', 'plant', 'company'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
+    chips.replaceChildren(...['', 'home', 'business', 'club', 'plant', 'company', 'carwash', 'weedshop', 'helitours'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
     const rows = of(S.propType).filter(p => !q || `${p.label} ${p.name} ${p.owner}`.toLowerCase().includes(q))
     table.replaceChildren(rows.length ? h('table', { class: 'mt' }, h('tr', {}, ['prop_type', 'name', 'prop_owner', 'prop_price', 'prop_state', ''].map(k => h('th', { text: k ? t(k) : '' }))),
       rows.map(p => h('tr', {}, h('td', {}, h('span', { class: 'badge', text: t('prop_' + p.type) })), h('td', { text: p.label }), h('td', { text: `${p.name} (${p.owner})` }), h('td', { text: p.kind === 'rented' ? '-' : money(p.price) }), h('td', { class: 'dim', text: propState(p) }),

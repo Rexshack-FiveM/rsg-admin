@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Assalto à joalheria",
   "eco_k_paletoheist": "Assalto ao banco de Paleto Bay",
   "eco_k_casinoheist": "Assalto ao cassino",
-  "eco_k_kortzheist": "Assalto ao Kortz Center"
+  "eco_k_kortzheist": "Assalto ao Kortz Center",
+  "dirty": "Dinheiro sujo",
+  "prop_carwash": "Lava-rápido",
+  "prop_weedshop": "Loja de maconha",
+  "eco_k_carwash": "Serviços do lava-rápido",
+  "eco_k_weedshop": "Entregas da loja de maconha",
+  "prop_helitours": "Passeios de helicóptero",
+  "eco_k_helitours": "Passeios de helicóptero feitos"
 }

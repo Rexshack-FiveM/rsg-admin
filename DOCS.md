@@ -129,3 +129,12 @@ The Economy tab has a name for the pay of rsg-getaway in all ten languages.
 
 ## 1.14.2
 The Economy tab has names for the pay of rsg-newspaper and rsg-forklift in all ten languages.
+
+## 1.15.0: dirty money and the car wash
+Player details show dirty money, and staff can give and take it (account "Dirty money"), also from offline characters. The Properties tab shows the car wash (rsg-carwash) and can take it back.
+
+## 1.15.1: weed shop
+The Properties tab shows the weed shop (rsg-weedshop) and can take it back. The Economy tab has a name for the pay of its delivery rounds in all ten languages.
+
+## 1.15.2: helicopter tours
+The Properties tab shows Higgins Helitours (rsg-helitours) and can take it back. The Economy tab has a name for the pay of its flown tours in all ten languages.

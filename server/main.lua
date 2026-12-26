@@ -240,7 +240,7 @@ ACT.money = function(src, id, data, d)
     local account = data and data.account
     local amount = Admin.int(data and data.amount, 1, Config.MaxMoney)
     local mode = data and data.mode
-    if (account ~= 'cash' and account ~= 'bank') or not amount or (mode ~= 'add' and mode ~= 'remove') then return fail('err_amount') end
+    if (account ~= 'cash' and account ~= 'bank' and account ~= 'dirty') or not amount or (mode ~= 'add' and mode ~= 'remove') then return fail('err_amount') end
     local ok
     if mode == 'add' then ok = core:AddMoney(id, account, amount, 'admin') else ok = core:RemoveMoney(id, account, amount, 'admin') end
     if not ok then return fail('err_funds') end

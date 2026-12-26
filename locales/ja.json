@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "宝石店強盗",
   "eco_k_paletoheist": "パレト・ベイ銀行強盗",
   "eco_k_casinoheist": "カジノ強盗",
-  "eco_k_kortzheist": "コルツ・センター強盗"
+  "eco_k_kortzheist": "コルツ・センター強盗",
+  "dirty": "汚れた金",
+  "prop_carwash": "洗車場",
+  "prop_weedshop": "大麻ショップ",
+  "eco_k_carwash": "洗車場の引き取りの仕事",
+  "eco_k_weedshop": "大麻ショップの配達",
+  "prop_helitours": "遊覧ヘリ",
+  "eco_k_helitours": "遊覧飛行の操縦"
 }

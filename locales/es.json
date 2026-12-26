@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Atraco a la joyería",
   "eco_k_paletoheist": "Atraco al banco de Paleto Bay",
   "eco_k_casinoheist": "Atraco al casino",
-  "eco_k_kortzheist": "Golpe al Kortz Center"
+  "eco_k_kortzheist": "Golpe al Kortz Center",
+  "dirty": "Dinero negro",
+  "prop_carwash": "Lavadero de coches",
+  "prop_weedshop": "Tienda de marihuana",
+  "eco_k_carwash": "Encargos del lavadero",
+  "eco_k_weedshop": "Repartos de la tienda de marihuana",
+  "prop_helitours": "Tours en helicóptero",
+  "eco_k_helitours": "Tours en helicóptero realizados"
 }

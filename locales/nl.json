@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Juwelierskraak",
   "eco_k_paletoheist": "Bankoverval in Paleto Bay",
   "eco_k_casinoheist": "Casinokraak",
-  "eco_k_kortzheist": "Kortz Center-kraak"
+  "eco_k_kortzheist": "Kortz Center-kraak",
+  "dirty": "Zwart geld",
+  "prop_carwash": "Autowas",
+  "prop_weedshop": "Wietwinkel",
+  "eco_k_carwash": "Ophaalopdrachten van de autowas",
+  "eco_k_weedshop": "Bezorgrondes van de wietwinkel",
+  "prop_helitours": "Helikopterrondvluchten",
+  "eco_k_helitours": "Gevlogen rondvluchten"
 }

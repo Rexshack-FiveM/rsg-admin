@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Jewel store heist",
   "eco_k_paletoheist": "Paleto Bay bank heist",
   "eco_k_casinoheist": "Casino heist",
-  "eco_k_kortzheist": "Kortz Center heist"
+  "eco_k_kortzheist": "Kortz Center heist",
+  "dirty": "Dirty money",
+  "prop_carwash": "Car wash",
+  "prop_weedshop": "Weed shop",
+  "eco_k_carwash": "Car wash pickup jobs",
+  "eco_k_weedshop": "Weed shop delivery rounds",
+  "prop_helitours": "Helicopter tours",
+  "eco_k_helitours": "Helicopter tours flown"
 }

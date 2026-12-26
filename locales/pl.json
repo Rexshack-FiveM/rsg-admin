@@ -477,5 +477,12 @@
   "eco_k_jewelheist": "Skok na jubilera",
   "eco_k_paletoheist": "Skok na bank w Paleto Bay",
   "eco_k_casinoheist": "Skok na kasyno",
-  "eco_k_kortzheist": "Skok na Kortz Center"
+  "eco_k_kortzheist": "Skok na Kortz Center",
+  "dirty": "Brudne pieniądze",
+  "prop_carwash": "Myjnia samochodowa",
+  "prop_weedshop": "Sklep z marihuaną",
+  "eco_k_carwash": "Zlecenia myjni",
+  "eco_k_weedshop": "Dostawy sklepu z marihuaną",
+  "prop_helitours": "Wycieczki śmigłowcem",
+  "eco_k_helitours": "Wykonane wycieczki śmigłowcem"
 }
