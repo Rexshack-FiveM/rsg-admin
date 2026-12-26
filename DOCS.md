@@ -138,3 +138,6 @@ The Properties tab shows the weed shop (rsg-weedshop) and can take it back. The 
 
 ## 1.15.2: helicopter tours
 The Properties tab shows Higgins Helitours (rsg-helitours) and can take it back. The Economy tab has a name for the pay of its flown tours in all ten languages.
+
+## 1.15.3: armoured van and medicine courier jobs
+The Economy tab has names for the pay of rsg-armouredvan and rsg-medcourier in all ten languages.
