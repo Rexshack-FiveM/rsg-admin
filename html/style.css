@@ -4,7 +4,7 @@
   --line: #232a38; --line2: #2c3547;
   --text: #e7ebf3; --muted: #8a94a8; --faint: #5d677b;
   --accent: #6d8dff; --accent2: #8ba3ff; --accent-bg: rgba(109, 141, 255, .14);
-  --green: #2dd4bf; --red: #fb923c; --yellow: #fbbf24; --purple: #a78bfa;
+  --green: #2dd4bf; --red: #fb923c;
   --radius: 12px; --ease: cubic-bezier(.2, .8, .2, 1);
 }
 body { margin: 0; background: transparent; font: 13.5px/1.45 'Inter', 'Segoe UI', system-ui, sans-serif; color: var(--text); user-select: none; overflow: hidden; -webkit-font-smoothing: antialiased; }

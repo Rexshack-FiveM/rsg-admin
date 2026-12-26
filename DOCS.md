@@ -144,3 +144,6 @@ The Economy tab has names for the pay of rsg-armouredvan and rsg-medcourier in a
 
 ## 1.15.4: weapon smuggling
 The Economy tab has a name for the pay of rsg-smuggling in all ten languages.
+
+## 1.15.5: clean-up
+Unused code is gone. Nothing works differently.
