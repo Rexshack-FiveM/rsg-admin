@@ -455,8 +455,11 @@
   "eco_k_shop": "Winkelprijzen",
   "eco_k_taxi": "Taxichauffeur",
   "eco_k_pizza": "Pizzabezorging",
+  "eco_k_newspaper": "Krantenronde",
+  "eco_k_forklift": "Heftruckwerk",
   "eco_k_tow": "Sleepwagen",
   "eco_k_medic": "Ambulancier",
+  "eco_k_firefighter": "Brandweer",
   "eco_k_mechanic": "Monteur",
   "eco_k_police": "Politie",
   "eco_k_realestate": "Makelaar",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "Straatdealers",
   "eco_k_storerobbery": "Winkelovervallen",
   "eco_k_cartheft": "Autodiefstal",
+  "eco_k_getaway": "Vluchtchauffeur",
   "eco_k_chopshop": "Autosloperij",
   "eco_k_stashhouse": "Drugspanden",
   "eco_k_securityvan": "Geldwagens",
   "eco_k_jewelheist": "Juwelierskraak",
   "eco_k_paletoheist": "Bankoverval in Paleto Bay",
-  "eco_k_casinoheist": "Casinokraak"
+  "eco_k_casinoheist": "Casinokraak",
+  "eco_k_kortzheist": "Kortz Center-kraak"
 }

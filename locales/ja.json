@@ -455,8 +455,11 @@
   "eco_k_shop": "店の価格",
   "eco_k_taxi": "タクシー運転手",
   "eco_k_pizza": "ピザ配達",
+  "eco_k_newspaper": "新聞配達",
+  "eco_k_forklift": "フォークリフト作業",
   "eco_k_tow": "レッカー車",
   "eco_k_medic": "救急隊員",
+  "eco_k_firefighter": "消防士",
   "eco_k_mechanic": "整備士",
   "eco_k_police": "警察",
   "eco_k_realestate": "不動産業者",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "路上の売人",
   "eco_k_storerobbery": "店舗強盗",
   "eco_k_cartheft": "車の窃盗",
+  "eco_k_getaway": "逃走ドライバー",
   "eco_k_chopshop": "解体屋",
   "eco_k_stashhouse": "隠れ家",
   "eco_k_securityvan": "現金輸送車",
   "eco_k_jewelheist": "宝石店強盗",
   "eco_k_paletoheist": "パレト・ベイ銀行強盗",
-  "eco_k_casinoheist": "カジノ強盗"
+  "eco_k_casinoheist": "カジノ強盗",
+  "eco_k_kortzheist": "コルツ・センター強盗"
 }

@@ -455,8 +455,11 @@
   "eco_k_shop": "Prețuri în magazine",
   "eco_k_taxi": "Șofer de taxi",
   "eco_k_pizza": "Livrare de pizza",
+  "eco_k_newspaper": "Livrare de ziare",
+  "eco_k_forklift": "Muncă cu stivuitorul",
   "eco_k_tow": "Tractări",
   "eco_k_medic": "Medic",
+  "eco_k_firefighter": "Pompieri",
   "eco_k_mechanic": "Mecanic",
   "eco_k_police": "Poliție",
   "eco_k_realestate": "Agent imobiliar",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "Dealeri de stradă",
   "eco_k_storerobbery": "Jafuri la magazine",
   "eco_k_cartheft": "Furt de mașini",
+  "eco_k_getaway": "Șofer de evadare",
   "eco_k_chopshop": "Dezmembrări",
   "eco_k_stashhouse": "Ascunzători",
   "eco_k_securityvan": "Dube blindate",
   "eco_k_jewelheist": "Jaf la bijuterie",
   "eco_k_paletoheist": "Jaf la banca din Paleto Bay",
-  "eco_k_casinoheist": "Jaf la cazinou"
+  "eco_k_casinoheist": "Jaf la cazinou",
+  "eco_k_kortzheist": "Jaf la Kortz Center"
 }

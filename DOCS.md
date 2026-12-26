@@ -117,3 +117,15 @@ The Properties tab also shows the import and export company (rsg-importexport) a
 
 ## 1.13.1
 The automatic balance in the Economy tab has a name for fishing (rsg-fishing).
+
+## 1.13.2
+The automatic balance in the Economy tab has a name for the Kortz Center heist (rsg-kortzheist).
+
+## 1.14.0
+The Economy tab has a name for the pay of rsg-firefighter in all ten languages.
+
+## 1.14.1
+The Economy tab has a name for the pay of rsg-getaway in all ten languages.
+
+## 1.14.2
+The Economy tab has names for the pay of rsg-newspaper and rsg-forklift in all ten languages.

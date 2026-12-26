@@ -455,8 +455,11 @@
   "eco_k_shop": "Ceny w sklepach",
   "eco_k_taxi": "Taksówkarz",
   "eco_k_pizza": "Dostawa pizzy",
+  "eco_k_newspaper": "Roznoszenie gazet",
+  "eco_k_forklift": "Praca na wózku widłowym",
   "eco_k_tow": "Laweta",
   "eco_k_medic": "Medyk",
+  "eco_k_firefighter": "Straż pożarna",
   "eco_k_mechanic": "Mechanik",
   "eco_k_police": "Policja",
   "eco_k_realestate": "Agent nieruchomości",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "Uliczni dilerzy",
   "eco_k_storerobbery": "Napady na sklepy",
   "eco_k_cartheft": "Kradzież aut",
+  "eco_k_getaway": "Kierowca ucieczki",
   "eco_k_chopshop": "Dziupla",
   "eco_k_stashhouse": "Kryjówki",
   "eco_k_securityvan": "Furgonetki bankowe",
   "eco_k_jewelheist": "Skok na jubilera",
   "eco_k_paletoheist": "Skok na bank w Paleto Bay",
-  "eco_k_casinoheist": "Skok na kasyno"
+  "eco_k_casinoheist": "Skok na kasyno",
+  "eco_k_kortzheist": "Skok na Kortz Center"
 }

@@ -455,8 +455,11 @@
   "eco_k_shop": "Τιμές καταστημάτων",
   "eco_k_taxi": "Οδηγός ταξί",
   "eco_k_pizza": "Διανομή πίτσας",
+  "eco_k_newspaper": "Διανομή εφημερίδων",
+  "eco_k_forklift": "Δουλειά με περονοφόρο",
   "eco_k_tow": "Γερανός",
   "eco_k_medic": "Διασώστης",
+  "eco_k_firefighter": "Πυροσβεστική",
   "eco_k_mechanic": "Μηχανικός",
   "eco_k_police": "Αστυνομία",
   "eco_k_realestate": "Μεσίτης",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "Έμποροι του δρόμου",
   "eco_k_storerobbery": "Ληστείες καταστημάτων",
   "eco_k_cartheft": "Κλοπή αυτοκινήτων",
+  "eco_k_getaway": "Οδηγός διαφυγής",
   "eco_k_chopshop": "Διαλυτήριο",
   "eco_k_stashhouse": "Κρησφύγετα",
   "eco_k_securityvan": "Χρηματαποστολές",
   "eco_k_jewelheist": "Ληστεία κοσμηματοπωλείου",
   "eco_k_paletoheist": "Ληστεία τράπεζας στο Paleto Bay",
-  "eco_k_casinoheist": "Ληστεία καζίνο"
+  "eco_k_casinoheist": "Ληστεία καζίνο",
+  "eco_k_kortzheist": "Ληστεία Kortz Center"
 }

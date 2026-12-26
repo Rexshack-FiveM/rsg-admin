@@ -455,8 +455,11 @@
   "eco_k_shop": "Precios de tiendas",
   "eco_k_taxi": "Taxista",
   "eco_k_pizza": "Reparto de pizza",
+  "eco_k_newspaper": "Reparto de periódicos",
+  "eco_k_forklift": "Trabajo con carretilla",
   "eco_k_tow": "Grúa",
   "eco_k_medic": "Médico",
+  "eco_k_firefighter": "Bomberos",
   "eco_k_mechanic": "Mecánico",
   "eco_k_police": "Policía",
   "eco_k_realestate": "Agente inmobiliario",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "Traficantes callejeros",
   "eco_k_storerobbery": "Atracos a tiendas",
   "eco_k_cartheft": "Robo de coches",
+  "eco_k_getaway": "Conductor de fuga",
   "eco_k_chopshop": "Desguace ilegal",
   "eco_k_stashhouse": "Escondites",
   "eco_k_securityvan": "Furgones blindados",
   "eco_k_jewelheist": "Atraco a la joyería",
   "eco_k_paletoheist": "Atraco al banco de Paleto Bay",
-  "eco_k_casinoheist": "Atraco al casino"
+  "eco_k_casinoheist": "Atraco al casino",
+  "eco_k_kortzheist": "Golpe al Kortz Center"
 }

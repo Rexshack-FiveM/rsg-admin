@@ -455,8 +455,11 @@
   "eco_k_shop": "Shop prices",
   "eco_k_taxi": "Taxi driver",
   "eco_k_pizza": "Pizza delivery",
+  "eco_k_newspaper": "Newspaper round",
+  "eco_k_forklift": "Forklift work",
   "eco_k_tow": "Tow truck",
   "eco_k_medic": "Medic",
+  "eco_k_firefighter": "Firefighter",
   "eco_k_mechanic": "Mechanic",
   "eco_k_police": "Police",
   "eco_k_realestate": "Estate agent",
@@ -467,10 +470,12 @@
   "eco_k_streetdealer": "Street dealers",
   "eco_k_storerobbery": "Store robberies",
   "eco_k_cartheft": "Car theft",
+  "eco_k_getaway": "Getaway driver",
   "eco_k_chopshop": "Chop shop",
   "eco_k_stashhouse": "Stash houses",
   "eco_k_securityvan": "Security vans",
   "eco_k_jewelheist": "Jewel store heist",
   "eco_k_paletoheist": "Paleto Bay bank heist",
-  "eco_k_casinoheist": "Casino heist"
+  "eco_k_casinoheist": "Casino heist",
+  "eco_k_kortzheist": "Kortz Center heist"
 }
