@@ -141,3 +141,6 @@ The Properties tab shows Higgins Helitours (rsg-helitours) and can take it back.
 
 ## 1.15.3: armoured van and medicine courier jobs
 The Economy tab has names for the pay of rsg-armouredvan and rsg-medcourier in all ten languages.
+
+## 1.15.4: weapon smuggling
+The Economy tab has a name for the pay of rsg-smuggling in all ten languages.
