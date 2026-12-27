@@ -202,3 +202,4 @@ td.piccell { width: 44px; padding-right: 0; }
 .preview > * { max-width: 100%; }
 .bigpic { min-height: 96px; margin-bottom: 6px; }
 summary:focus-visible, .kind:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
+.modal-body .implist { max-height: 110px; overflow-y: auto; padding: 8px 11px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }

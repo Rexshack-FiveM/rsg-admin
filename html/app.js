@@ -42,6 +42,10 @@ function toast(text, ok = true) {
   document.getElementById('toasts').append(el)
   setTimeout(() => el.remove(), 3200)
 }
+function copyText(text) {
+  const ta = h('textarea', { value: text })
+  document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove()
+}
 const report = res => { toast(res.ok ? t('done') : errText(res), !!res.ok); return res }
 
 const fmtTime = u => new Date(u * 1000).toLocaleString()
@@ -561,8 +565,7 @@ function viewTools(box) {
     can('coords') && h('button', { class: 'btn', text: t('tool_copy'), onclick: async () => {
       const r = await tool('getcoords')
       if (!r.ok) return toast(errText(r), false)
-      const ta = h('textarea', { value: r.text })
-      document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove()
+      copyText(r.text)
       toast(`${t('copied')}: ${r.text}`)
     } }))))
   const self = S.d.self.id
@@ -603,7 +606,9 @@ async function viewItems(box, token) {
   const search = h('input', { placeholder: t('search'), value: S.itemSearch, oninput: e => { S.itemSearch = e.target.value; drawItems() } })
   const table = h('div', {})
   const chips = h('div', { class: 'row wrap mt' })
-  box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, search), h('button', { class: 'btn primary', text: t('item_new'), onclick: () => itemEditor(null) })), chips, table)
+  box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, search),
+    h('button', { class: 'btn', text: t('item_import'), onclick: importItems }), h('button', { class: 'btn', text: t('item_export'), onclick: exportItems }),
+    h('button', { class: 'btn primary', text: t('item_new'), onclick: () => itemEditor(null) })), chips, table)
   function drawItems() {
     const q = S.itemSearch.toLowerCase()
     const all = S.items || []
@@ -647,6 +652,52 @@ async function viewItems(box, token) {
   table.append(h('div', { class: 'empty', text: t('loading') }))
   await loadItems()
   S.reloadItems = loadItems
+}
+
+/* ------------------------------------------------------------------ item files */
+function exportItems() {
+  modal({ title: t('item_export'), text: t('ixp_text'), submit: t('item_export'), fields: [{ key: 'name', label: t('ixp_name'), max: 60, hint: t('ixp_name_hint') }],
+    onSubmit: async v => {
+      const r = await call('itemsExport', v.name.trim())
+      if (r.ok) setTimeout(() => modal({ title: t('item_export'), text: t('ixp_saved', r.count, 'rsg-inventory/itemfiles/' + r.file), submit: t('ixp_copy'),
+        onSubmit: () => { copyText(r.text); toast(t('copied')) } }), 0)
+      return r
+    } })
+}
+
+function importItems() {
+  modal({ title: t('item_import'), text: t('imp_text'), wide: true, submit: t('imp_check'),
+    fields: [{ key: 'file', label: t('imp_file'), max: 65, placeholder: 'items.json' }, { key: 'text', label: t('imp_paste'), type: 'textarea', rows: 8, max: 10000000 }],
+    onSubmit: async v => {
+      const from = v.file.trim() ? { file: v.file.trim() } : { text: v.text }
+      // Checked here too: a text this large must not be sent at all.
+      if (from.text && new TextEncoder().encode(from.text).length > 120000) return { ok: false, err: 'err_import_big' }
+      const r = await call('itemsImport', from, 'preview')
+      if (r.ok) setTimeout(() => importPreview(from, r), 0)
+      return r
+    } })
+}
+
+// Lua sends an empty list as an empty list or an empty object.
+const listOf = v => Array.isArray(v) ? v : []
+function importPreview(from, r) {
+  const added = listOf(r.added), changed = listOf(r.changed), bad = listOf(r.bad)
+  const part = (key, names) => names.length ? [h('label', { text: t(key, names.length) }), h('div', { class: 'implist', text: names.join(', ') })] : []
+  const mode = h('select', {}, h('option', { value: 'all', text: t('imp_mode_all') }), h('option', { value: 'new', text: t('imp_mode_new') }))
+  const work = added.length + changed.length > 0
+  modal({ title: t('item_import'), wide: true, text: work ? null : t('imp_none'), submit: work ? t('item_import') : t('confirm'),
+    custom: h('div', {}, part('imp_new', added), part('imp_changed', changed), h('label', { text: t('imp_same', r.same) }),
+      bad.length > 0 && [h('label', { text: t('imp_bad', bad.length) }), h('div', { class: 'implist' }, bad.map(b => h('div', { text: `${b.name}: ${b.reason}` })))],
+      changed.length > 0 && [h('label', { text: t('imp_mode') }), mode], work && h('div', { class: 'hint', text: t('imp_backup') })),
+    onSubmit: async () => {
+      if (!work) return
+      const done = await call('itemsImport', from, changed.length ? mode.value : 'new')
+      if (done.ok) {
+        toast(t('imp_done', listOf(done.added).length, done.updated))
+        if (S.tab === 'items') await S.reloadItems?.()
+      }
+      return done
+    } })
 }
 
 const catOf = i => i.category || i.auto || 'misc'

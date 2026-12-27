@@ -25,7 +25,7 @@ Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, l
 Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pruned after `LogKeepDays`.
 
 ## Server callbacks
-`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `spectateStop`. `target` is a server ID or a citizen ID.
+`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `itemsExport`, `itemsImport`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `spectateStop`. `target` is a server ID or a citizen ID.
 
 ## Reports
 rsg-chat fires the server-only event `rsg-chat:server:report (src, text)` for each `/report`. A player has one open report at a time; the next `/report` is added to it. Answers go to the player as a notification and need them online; the first answer claims the report. Without rsg-chat there is no `/report`.
@@ -150,3 +150,8 @@ Unused code is gone. Nothing works differently.
 
 ## 1.15.6: fix
 The player page no longer shows the word "null" when the player has no character loaded, or the staff member may not see every part.
+
+## 1.16.0: export and import of items
+The Items tab has Export and Import buttons (needs rsg-inventory 2.22.0). Export saves every item in a file in `rsg-inventory/itemfiles` on the server, and its contents can be copied. Import reads a file from that folder or pasted text, first shows what is new, changed or not valid, and then adds only the new items or also updates the changed ones. No item is deleted, and the items you have are saved in a file before anything changes.
+
+Callbacks `itemsExport(name)` and `itemsImport({ file } or { text }, mode)`, both with the `items` permission (level 2). Logged as `itemexport` and `itemimport`. Pasted text is limited to 120 kB, because FiveM drops a player who sends much more at once; put a larger file in the folder and enter its name.

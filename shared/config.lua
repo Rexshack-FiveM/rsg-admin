@@ -55,6 +55,6 @@ Config.Locations = {
 -- Anything not listed is 'admin' (purple). Use Config.Webhooks.Disabled in rsg-core to silence an action, for example ['admin:coords'].
 Config.WebhookLevels = {
     ban = 'alert', banid = 'alert', unban = 'warn', kick = 'warn', kill = 'warn', clearinv = 'warn', removeitem = 'warn',
-    itemdelete = 'warn', resource = 'warn', announce = 'info', density = 'info', warn = 'warn', economy = 'warn', anticheat = 'warn', treasury = 'warn',
+    itemdelete = 'warn', itemimport = 'warn', resource = 'warn', announce = 'info', density = 'info', warn = 'warn', economy = 'warn', anticheat = 'warn', treasury = 'warn',
     property = 'warn', historydelete = 'warn', note = 'info', report = 'info',
 }

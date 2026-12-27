@@ -97,3 +97,35 @@ Admin.reg('itemDelete', 'items', function(src, name, force)
     Admin.log(src, 'itemdelete', name, '')
     return { ok = true }
 end)
+
+-- Item files (rsg-inventory 2.22.0 or newer): the panel passes a file name or pasted text on, rsg-inventory checks all of it.
+local PASTE_MAX = 120000 -- bytes. FiveM drops a player who sends much more at once; larger files are read from the server's folder.
+
+local function itemFiles(name, ...)
+    if not Admin.inventoryRunning() then return fail('err_noinv') end
+    local args = table.pack(...)
+    local ok, r = pcall(function() return exports['rsg-inventory'][name](nil, table.unpack(args, 1, args.n)) end)
+    if not ok or type(r) ~= 'table' then return fail('err_inv_old') end
+    return r
+end
+
+Admin.reg('itemsExport', 'items', function(src, name)
+    local r = itemFiles('ExportItems', type(name) == 'string' and name or nil)
+    if not r.ok then return { ok = false, err = r.err or 'err_export', reason = r.reason } end
+    Admin.log(src, 'itemexport', r.file, ('%d items'):format(r.count))
+    return { ok = true, file = r.file, count = r.count, text = r.text }
+end)
+
+-- from: { file = name } or { text = JSON }. mode: 'preview', 'new' or 'all'.
+Admin.reg('itemsImport', 'items', function(src, from, mode)
+    if type(from) ~= 'table' then return fail('err_generic') end
+    local file, text = from.file, from.text
+    if type(file) ~= 'string' or file == '' then file = nil end
+    if file then text = nil elseif type(text) ~= 'string' or not text:find('%S') then return fail('err_import_empty') end
+    if text and #text > PASTE_MAX then return fail('err_import_big') end
+    local r = itemFiles('ImportItems', { file = file, text = text }, mode)
+    if not r.ok then return { ok = false, err = r.err or 'err_import', reason = r.reason } end
+    local updated = mode == 'all' and #r.changed or 0
+    if r.backup then Admin.log(src, 'itemimport', file or 'pasted text', ('%d added, %d updated, backup %s'):format(#r.added, updated, r.backup)) end
+    return { ok = true, added = r.added, changed = r.changed, same = r.same, bad = r.bad, updated = updated, backup = r.backup }
+end)
