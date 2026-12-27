@@ -98,7 +98,7 @@ Admin.reg('itemDelete', 'items', function(src, name, force)
     return { ok = true }
 end)
 
--- Item files (rsg-inventory 2.22.0 or newer): the panel passes a file name or pasted text on, rsg-inventory checks all of it.
+-- Item files (rsg-inventory 2.23.0 or newer): the panel passes a file name or pasted text on, rsg-inventory checks all of it.
 local PASTE_MAX = 120000 -- bytes. FiveM drops a player who sends much more at once; larger files are read from the server's folder.
 
 local function itemFiles(name, ...)
@@ -116,7 +116,7 @@ Admin.reg('itemsExport', 'items', function(src, name)
     return { ok = true, file = r.file, count = r.count, text = r.text }
 end)
 
--- from: { file = name } or { text = JSON }. mode: 'preview', 'new' or 'all'.
+-- from: { file = name } or { text = contents }. mode: 'preview', 'new' or 'all'.
 Admin.reg('itemsImport', 'items', function(src, from, mode)
     if type(from) ~= 'table' then return fail('err_generic') end
     local file, text = from.file, from.text
@@ -127,5 +127,5 @@ Admin.reg('itemsImport', 'items', function(src, from, mode)
     if not r.ok then return { ok = false, err = r.err or 'err_import', reason = r.reason } end
     local updated = mode == 'all' and #r.changed or 0
     if r.backup then Admin.log(src, 'itemimport', file or 'pasted text', ('%d added, %d updated, backup %s'):format(#r.added, updated, r.backup)) end
-    return { ok = true, added = r.added, changed = r.changed, same = r.same, bad = r.bad, updated = updated, backup = r.backup }
+    return { ok = true, added = r.added, changed = r.changed, same = r.same, bad = r.bad, format = r.format, noweight = r.noweight, nouse = r.nouse, updated = updated, backup = r.backup }
 end)

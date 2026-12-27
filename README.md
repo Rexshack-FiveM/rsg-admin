@@ -108,3 +108,6 @@ The player page no longer shows the word "null" when the player has no character
 
 ## 1.16.0: export and import of items
 The Items tab has Export and Import buttons (needs rsg-inventory 2.22.0). Export saves every item in a file in `rsg-inventory/itemfiles` on the server, and its contents can be copied. Import reads a file from that folder or pasted text, first shows what is new, changed or not valid, and then adds only the new items or also updates the changed ones. No item is deleted, and the items you have are saved in a file before anything changes.
+
+## 1.17.0: items from ox_inventory and QBCore
+Import in the Items tab also takes the item file of ox_inventory or QBCore (needs rsg-inventory 2.23.0): enter its name, such as `items.lua`, or paste it. It starts on "Only add new items", and also lists the items that have no weight or need code of the other framework.

@@ -667,7 +667,7 @@ function exportItems() {
 
 function importItems() {
   modal({ title: t('item_import'), text: t('imp_text'), wide: true, submit: t('imp_check'),
-    fields: [{ key: 'file', label: t('imp_file'), max: 65, placeholder: 'items.json' }, { key: 'text', label: t('imp_paste'), type: 'textarea', rows: 8, max: 10000000 }],
+    fields: [{ key: 'file', label: t('imp_file'), max: 65, placeholder: 'items.json, items.lua' }, { key: 'text', label: t('imp_paste'), type: 'textarea', rows: 8, max: 10000000 }],
     onSubmit: async v => {
       const from = v.file.trim() ? { file: v.file.trim() } : { text: v.text }
       // Checked here too: a text this large must not be sent at all.
@@ -683,10 +683,12 @@ const listOf = v => Array.isArray(v) ? v : []
 function importPreview(from, r) {
   const added = listOf(r.added), changed = listOf(r.changed), bad = listOf(r.bad)
   const part = (key, names) => names.length ? [h('label', { text: t(key, names.length) }), h('div', { class: 'implist', text: names.join(', ') })] : []
+  const foreign = { ox: 'ox_inventory', qb: 'QBCore' }[r.format]
   const mode = h('select', {}, h('option', { value: 'all', text: t('imp_mode_all') }), h('option', { value: 'new', text: t('imp_mode_new') }))
+  if (foreign) mode.value = 'new'
   const work = added.length + changed.length > 0
-  modal({ title: t('item_import'), wide: true, text: work ? null : t('imp_none'), submit: work ? t('item_import') : t('confirm'),
-    custom: h('div', {}, part('imp_new', added), part('imp_changed', changed), h('label', { text: t('imp_same', r.same) }),
+  modal({ title: t('item_import'), wide: true, text: !work ? t('imp_none') : foreign && t('imp_foreign', foreign), submit: work ? t('item_import') : t('confirm'),
+    custom: h('div', {}, part('imp_new', added), part('imp_changed', changed), part('imp_noweight', listOf(r.noweight)), part('imp_nouse', listOf(r.nouse)), h('label', { text: t('imp_same', r.same) }),
       bad.length > 0 && [h('label', { text: t('imp_bad', bad.length) }), h('div', { class: 'implist' }, bad.map(b => h('div', { text: `${b.name}: ${b.reason}` })))],
       changed.length > 0 && [h('label', { text: t('imp_mode') }), mode], work && h('div', { class: 'hint', text: t('imp_backup') })),
     onSubmit: async () => {
