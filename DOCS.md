@@ -9,7 +9,7 @@ rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `OfflineMoney`, `Offl
 ## Permissions (ACE)
 - `rsg.admin`: level 2, everything.
 - `rsg.mod`: level 1 (view players, goto, bring, spectate, freeze, heal, revive, message, warn, kick, noclip, invisible, coords, teleport, announce, server info).
-- Level 1 also: reports, history, add a note.
+- Level 1 also: reports, deaths, history, add a note.
 - Level 2 only: characters (offline), properties, delete from the history, kill, ban, set job, money, items, inventory, god mode, stamina, vehicles, resources, density, item editor, bans, logs.
 - With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
 
@@ -25,7 +25,7 @@ Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, l
 Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pruned after `LogKeepDays`.
 
 ## Server callbacks
-`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `itemsExport`, `itemsImport`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `spectateStop`. `target` is a server ID or a citizen ID.
+`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `itemsExport`, `itemsImport`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `deaths(search, page, playersOnly)`, `spectateStop`. `target` is a server ID or a citizen ID.
 
 ## Reports
 rsg-chat fires the server-only event `rsg-chat:server:report (src, text)` for each `/report`. A player has one open report at a time; the next `/report` is added to it. Answers go to the player as a notification and need them online; the first answer claims the report. Without rsg-chat there is no `/report`.
@@ -158,3 +158,10 @@ Callbacks `itemsExport(name)` and `itemsImport({ file } or { text }, mode)`, bot
 
 ## 1.17.0: items from ox_inventory and QBCore
 Import in the Items tab also takes the item file of ox_inventory or QBCore (needs rsg-inventory 2.23.0): enter its name, such as `items.lua`, or paste it. It starts on "Only add new items", and also lists the items that have no weight or need code of the other framework.
+
+## 1.18.0: deaths
+The Deaths tab shows the death log that rsg-core 2.27.0 keeps (table `rsg_deaths`, export `GetDeaths`), 50 per page, newest first. Search by player, character, citizen ID, killer or weapon, or show only deaths by another player. Level 1 (`Config.Levels.deaths`). Names open the Characters tab for staff with the `offline` permission. "Go" teleports to the place with the `teleport` permission; it is not offered for deaths inside an interior, because those places are in another world.
+
+- "Not confirmed" at a killer means that only the game of the player who died named them; do not punish on that alone.
+- The Kill button goes through rsg-core's new export `Kill`, so the log shows which staff member did it.
+- The Discord posts come from rsg-core, channel `deaths`.

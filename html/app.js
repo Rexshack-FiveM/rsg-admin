@@ -1,6 +1,6 @@
 const root = document.getElementById('app')
 const S = { labels: {}, d: null, tab: 'dashboard', tools: {}, players: [], sel: null, detail: null, search: '', items: null, itemSearch: '', itemCategory: '', itemCategories: [],
-  bans: [], banSearch: '', logs: [], logSearch: '', logPage: 0, logMore: false, resources: [], resSearch: '', history: null, reports: [], repClosed: false, repSel: null, repText: '', charSearch: '', charSel: null, propType: '', timer: null, modal: null, itemNames: null }
+  bans: [], banSearch: '', logs: [], logSearch: '', logPage: 0, logMore: false, deathSearch: '', deathPage: 0, deathPlayers: false, resources: [], resSearch: '', history: null, reports: [], repClosed: false, repSel: null, repText: '', charSearch: '', charSel: null, propType: '', timer: null, modal: null, itemNames: null }
 let content = null
 let renderToken = 0
 
@@ -110,7 +110,7 @@ const confirmBox = (title, text, onYes, danger = true) => modal({ title, text, d
 /* ------------------------------------------------------------------ shell */
 const TABS = [
   ['dashboard', () => true], ['players', () => can('players')], ['reports', () => can('reports')], ['characters', () => can('offline')], ['properties', () => can('properties')], ['tools', () => true],
-  ['items', () => can('items') && S.d.inventory], ['bans', () => can('bans')], ['logs', () => can('logs')], ['server', () => can('serverinfo') || can('resources') || can('announce')],
+  ['items', () => can('items') && S.d.inventory], ['bans', () => can('bans')], ['deaths', () => can('deaths')], ['logs', () => can('logs')], ['server', () => can('serverinfo') || can('resources') || can('announce')],
   ['economy', () => can('economy')], ['anticheat', () => can('anticheat')],
 ]
 // Stroke icons (24x24). Built with createElementNS so no HTML is ever parsed.
@@ -123,6 +123,7 @@ const PATHS = {
   tools: ['M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.8-3.8a6 6 0 0 1-7.9 7.9l-6.9 6.9a2.1 2.1 0 0 1-3-3l6.9-6.9a6 6 0 0 1 7.9-7.9z'],
   items: ['M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4a2 2 0 0 0 1-1.7z', 'M3.3 7 12 12l8.7-5', 'M12 22V12'],
   bans: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M4.9 4.9l14.2 14.2'],
+  deaths: ['M5 15v-4a7 7 0 0 1 14 0v4l-3 2v3H8v-3z', 'M9 12h.01', 'M15 12h.01', 'M12 17v3'],
   logs: ['M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z', 'M14 2v6h6', 'M8 13h8', 'M8 17h8'],
   server: ['M4 3h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z', 'M4 14h16a1 1 0 0 1 1 1v5a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-5a1 1 0 0 1 1-1z', 'M7 6.5h.01', 'M7 17.5h.01'],
   economy: ['M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z', 'M15 9.5a3 2 0 0 0-3-1.5c-1.7 0-3 .8-3 2s1.3 1.6 3 2 3 .8 3 2-1.3 2-3 2a3 2 0 0 1-3-1.5', 'M12 6v2', 'M12 16v2'],
@@ -171,7 +172,7 @@ function render() {
     h('div', { class: 'main' },
       h('div', { class: 'top' }, h('h2', {}, icon(S.tab, 20), h('span', { text: t('tab_' + S.tab) })), h('button', { class: 'btn icon-btn', title: 'Esc', onclick: () => post('close') }, icon('close', 16))),
       content))
-  const views = { dashboard: viewDashboard, players: viewPlayers, reports: viewReports, characters: viewCharacters, properties: viewProperties, tools: viewTools, items: viewItems, bans: viewBans, logs: viewLogs, server: viewServer, economy: viewEconomy, anticheat: viewAnticheat }
+  const views = { dashboard: viewDashboard, players: viewPlayers, reports: viewReports, characters: viewCharacters, properties: viewProperties, tools: viewTools, items: viewItems, bans: viewBans, deaths: viewDeaths, logs: viewLogs, server: viewServer, economy: viewEconomy, anticheat: viewAnticheat }
   views[S.tab](content, token)
 }
 
@@ -1029,6 +1030,42 @@ async function viewLogs(box, token) {
   }
   search.addEventListener('input', e => { S.logSearch = e.target.value; S.logPage = 0; clearTimeout(search._t); search._t = setTimeout(load, 250) })
   box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, search), prev, next), table)
+  await load()
+}
+
+/* ------------------------------------------------------------------ deaths */
+async function viewDeaths(box, token) {
+  const search = h('input', { placeholder: t('death_search_ph'), value: S.deathSearch, maxLength: 60 })
+  const table = h('div', {})
+  const only = h('button', { onclick: () => { S.deathPlayers = !S.deathPlayers; S.deathPage = 0; load() } })
+  const prev = h('button', { class: 'btn', text: t('prev'), onclick: () => { S.deathPage--; load() } })
+  const next = h('button', { class: 'btn', text: t('next'), onclick: () => { S.deathPage++; load() } })
+  // The character, which opens in the Characters tab for staff who may see it, with the player name below it.
+  const person = (char, name, cid) => [cid && can('offline') ? h('button', { class: 'btn small', text: char || cid, onclick: () => openCharacter(cid) }) : h('div', { text: char || name || '?' }),
+    char && name ? h('div', { class: 'dim', text: name }) : null]
+  const killer = d => d.killer === 'player' ? [...person(d.killer_char, d.killer_name, d.killer_cid), !Number(d.confirmed) && h('span', { class: 'badge bad', text: t('death_unsure'), title: t('death_unsure_hint') })]
+    : d.killer === 'staff' ? [h('span', { class: 'badge admin', text: t('death_by_staff') }), h('div', { class: 'dim', text: d.killer_name })]
+      : d.killer === 'npc' ? t('death_by_npc') : d.killer === 'self' ? t('death_by_self') : '-'
+  const cause = d => [h('div', { text: t('cause_' + d.cause) }), (d.weapon || d.distance >= 0) && h('div', { class: 'dim', text: [d.weapon, d.distance >= 0 && `${d.distance} m`].filter(Boolean).join(' \u00b7 ') })]
+  const place = d => h('div', {}, h('div', { class: 'dim', text: `${d.x.toFixed(1)}, ${d.y.toFixed(1)}, ${d.z.toFixed(1)}` }),
+    d.bucket !== 0 ? h('span', { class: 'badge', text: t('death_inside') })
+      : can('teleport') && h('button', { class: 'btn small', text: t('tp_go'), onclick: async () => report(await tool('teleport', { mode: 'death', x: d.x, y: d.y, z: d.z + 0.5 })) }))
+  async function load() {
+    only.className = S.deathPlayers ? 'btn primary' : 'btn'
+    only.textContent = (S.deathPlayers ? '\u2713 ' : '') + t('death_players')
+    only.setAttribute('aria-pressed', String(S.deathPlayers))
+    const asked = [S.deathSearch, S.deathPage, S.deathPlayers], r = await call('deaths', ...asked)
+    if (token !== renderToken || asked.join('|') !== [S.deathSearch, S.deathPage, S.deathPlayers].join('|')) return
+    if (!r.ok) return table.replaceChildren(h('div', { class: 'empty', text: errText(r) }))
+    prev.disabled = S.deathPage === 0
+    next.disabled = !r.more
+    table.replaceChildren(r.deaths.length ? h('table', { class: 'mt' },
+      h('tr', {}, ['log_time', 'death_victim', 'death_cause', 'death_killer', 'death_place'].map(k => h('th', { text: t(k) }))),
+      r.deaths.map(d => h('tr', {}, h('td', { class: 'nowrap dim', text: fmtTime(d.created) }), h('td', {}, person(d.charname, d.name, d.citizenid)), h('td', {}, cause(d)), h('td', {}, killer(d)), h('td', { class: 'nowrap' }, place(d)))))
+      : h('div', { class: 'empty', text: t('empty') }))
+  }
+  search.addEventListener('input', e => { S.deathSearch = e.target.value; S.deathPage = 0; clearTimeout(search._t); search._t = setTimeout(load, 250) })
+  box.append(h('div', { class: 'row' }, h('div', { class: 'grow' }, search), only, prev, next), table)
   await load()
 }
 

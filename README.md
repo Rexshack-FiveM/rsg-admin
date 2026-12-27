@@ -15,6 +15,7 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 - **Tools**: noclip (also `F2`), god mode, invisible, infinite stamina, live coordinates, copy coordinates, teleport (waypoint, coordinates, presets; admins can add and remove presets from the panel), vehicle spawn, repair, clean, flip, tune, delete.
 - **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer), sorted into categories with filter buttons and pictures. A new item starts with what it is (food, drink, medical, weapon, ammo, attachment, container or something else) and only asks what matters for that; copying an existing item works too.
 - **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.
+- **Deaths**: every player death with cause, weapon, killer, distance and place, searchable, with a button to go there (needs rsg-core 2.27.0; moderators too).
 - **Logs**: searchable, paged audit log of every staff action.
 - **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions, and the automatic balance: approve, undo or lock its changes, or switch it to automatic or off (needs rsg-economy; level 2).
 - **Anti-cheat**: players with strikes (clear them), detections of the last 24 hours, recent detections (needs rsg-anticheat; level 2).
@@ -111,3 +112,6 @@ The Items tab has Export and Import buttons (needs rsg-inventory 2.22.0). Export
 
 ## 1.17.0: items from ox_inventory and QBCore
 Import in the Items tab also takes the item file of ox_inventory or QBCore (needs rsg-inventory 2.23.0): enter its name, such as `items.lua`, or paste it. It starts on "Only add new items", and also lists the items that have no weight or need code of the other framework.
+
+## 1.18.0: deaths
+New Deaths tab with the death log of rsg-core 2.27.0. Update rsg-core at the same time: the Kill button also needs it. Discord posts are set up in rsg-core (`set rsg_webhook_deaths`).

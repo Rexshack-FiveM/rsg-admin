@@ -184,10 +184,7 @@ end
 
 ACT.revive = function(src, id) return { ok = core:Revive(id, true) == true, err = 'err_nochar' } end
 
-ACT.kill = function(src, id)
-    TriggerClientEvent('rsg-core:client:kill', id)
-    return { ok = true }
-end
+ACT.kill = function(src, id) return { ok = core:Kill(id, src) == true, err = 'err_kill' } end -- through rsg-core, for the death log
 
 ACT.message = function(src, id, data)
     local text = Admin.text(data and data.text, 200)

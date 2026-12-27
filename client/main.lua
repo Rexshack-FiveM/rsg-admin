@@ -64,7 +64,7 @@ local FORWARD = {
     itemDelete = true, itemsExport = true, itemsImport = true, serverinfo = true, announce = true, resources = true, resourceAct = true, density = true, setDensity = true,
     economy = true, economySet = true, economyTreasury = true, anticheat = true, anticheatClear = true, economyStats = true, economyAuto = true, economyAutoAct = true, locationAdd = true, locationDelete = true,
     reports = true, report = true, reportClaim = true, reportReply = true, reportClose = true, history = true, noteAdd = true, historyDelete = true,
-    characters = true, character = true, characterAct = true, properties = true, propertyTake = true,
+    characters = true, character = true, characterAct = true, properties = true, propertyTake = true, deaths = true,
 }
 RegisterNUICallback('call', function(data, cb)
     if type(data) ~= 'table' or not FORWARD[data.name] then return cb({ ok = false, err = 'err_generic' }) end

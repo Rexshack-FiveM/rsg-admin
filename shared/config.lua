@@ -19,7 +19,7 @@ Config.Levels = {
     -- players
     players = 1, ['goto'] = 1, bring = 1, ['return'] = 1, spectate = 1, freeze = 1, heal = 1, revive = 1,
     message = 1, warn = 1, kick = 1, kill = 2, ban = 2, setjob = 2, money = 2, giveitem = 2, removeitem = 2, inventory = 2, clearinv = 2,
-    reports = 1, history = 1, note = 1, historydelete = 2, offline = 2, properties = 2,
+    reports = 1, deaths = 1, history = 1, note = 1, historydelete = 2, offline = 2, properties = 2,
     -- your own tools
     noclip = 1, invisible = 1, coords = 1, teleport = 1, godmode = 2, stamina = 2, vehicle = 2,
     -- server
