@@ -115,3 +115,6 @@ Import in the Items tab also takes the item file of ox_inventory or QBCore (need
 
 ## 1.18.0: deaths
 New Deaths tab with the death log of rsg-core 2.27.0. Update rsg-core at the same time: the Kill button also needs it. Discord posts are set up in rsg-core (`set rsg_webhook_deaths`).
+
+## 1.18.1
+In the item form of an attachment, clearing and setting a weapon again keeps the component and magazine size of that weapon (rsg-inventory 2.24.0).

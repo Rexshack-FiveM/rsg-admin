@@ -857,7 +857,7 @@ function itemEditor(item, from) {
       const names = [...new Set([...(fits[hash] || []).map(i => i.name), ...Object.keys(on)])]
       const ticks = h('div', { class: 'ticks' }, names.map(n => h('label', {}, h('input', { type: 'checkbox', checked: !!on[n], onchange: e => {
         const w = { ...(adv.component.weapons || {}) }
-        if (e.target.checked) w[n] = true
+        if (e.target.checked) w[n] = on[n] || true // a weapon can have its own component or magazine size
         else delete w[n]
         part('component', 'weapons', w); sync()
       } }), weapons.find(w => w.item.name === n)?.item.label || n)))
