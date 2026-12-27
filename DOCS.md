@@ -147,3 +147,6 @@ The Economy tab has a name for the pay of rsg-smuggling in all ten languages.
 
 ## 1.15.5: clean-up
 Unused code is gone. Nothing works differently.
+
+## 1.15.6: fix
+The player page no longer shows the word "null" when the player has no character loaded, or the staff member may not see every part.

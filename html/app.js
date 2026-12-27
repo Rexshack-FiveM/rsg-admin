@@ -279,7 +279,7 @@ function renderDetail() {
   const btn = (key, label, fn, cls = '') => can(key) ? h('button', { class: `btn ${cls}`, text: label, onclick: fn }) : null
   const doAct = async (action, data) => { const r = report(await call('act', action, p.id, data || {})); loadDetail(p.id, true); return r }
   const group = (title, ...buttons) => buttons.filter(Boolean).length ? h('div', { class: 'card' }, h('h3', { text: title }), h('div', { class: 'actions' }, buttons)) : null
-  detailBox.replaceChildren(
+  detailBox.replaceChildren(...[
     h('div', { class: 'card' }, h('h3', { text: `[${p.id}] ${p.name}` }), h('div', { class: 'kv' }, info.flatMap(([k, v]) => [h('div', { class: 'k', text: k }), h('div', { class: 'v', text: String(v) })])), needs),
     group(t('grp_teleport'),
       !self && btn('goto', t('act_goto'), () => doAct('goto')), !self && btn('bring', t('act_bring'), () => doAct('bring')),
@@ -299,7 +299,7 @@ function renderDetail() {
       !self && S.d.inventory && btn('inventory', t('act_inventory'), () => doAct('inventory')),
       S.d.inventory && btn('clearinv', t('act_clearinv'), () => confirmBox(t('act_clearinv'), t('confirm_clear', p.name), () => doAct('clearinv')), 'red')) : null,
     can('history') && S.history ? historyCard(p.id, S.history, () => loadHistory(p.id)) : null,
-    can('players') ? h('div', { class: 'card' }, h('h3', { text: t('identifiers') }), h('div', { class: 'kv', style: 'grid-template-columns:1fr' }, (p.identifiers || []).map(i => h('div', { class: 'v dim', text: i })))) : null)
+    can('players') ? h('div', { class: 'card' }, h('h3', { text: t('identifiers') }), h('div', { class: 'kv', style: 'grid-template-columns:1fr' }, (p.identifiers || []).map(i => h('div', { class: 'v dim', text: i })))) : null].filter(Boolean))
 }
 
 const DURATIONS = [[1, 'dur_1h'], [24, 'dur_1d'], [168, 'dur_7d'], [720, 'dur_30d'], [0, 'dur_perm']]
