@@ -1071,7 +1071,7 @@ async function viewDeaths(box, token) {
 
 /* ------------------------------------------------------------------ server */
 async function viewServer(box, token) {
-  const [info, dens, res] = await Promise.all([can('serverinfo') ? call('serverinfo') : null, can('density') ? call('density') : null, can('resources') ? call('resources') : null])
+  const [info, pvp, dens, res] = await Promise.all([can('serverinfo') ? call('serverinfo') : null, can('pvp') ? call('pvp') : null, can('density') ? call('density') : null, can('resources') ? call('resources') : null])
   if (token !== renderToken) return
   if (info?.ok) {
     box.append(h('div', { class: 'card' }, h('h3', { text: t('srv_info') }), h('div', { class: 'kv' },
@@ -1083,6 +1083,24 @@ async function viewServer(box, token) {
     const send = async () => { const r = report(await call('announce', text.value)); if (r.ok) text.value = '' }
     text.addEventListener('keydown', e => { if (e.key === 'Enter') send() })
     box.append(h('div', { class: 'card' }, h('h3', { text: t('srv_announce') }), h('div', { class: 'row' }, h('div', { class: 'grow' }, text), h('button', { class: 'btn primary', text: t('srv_send'), onclick: send }))))
+  }
+  if (pvp?.ok) {
+    let on = pvp.on
+    const badge = h('span', {}), button = h('button', {})
+    const draw = () => {
+      badge.className = on ? 'badge ok' : 'badge bad'
+      badge.textContent = t(on ? 'pvp_on' : 'pvp_off')
+      button.className = on ? 'btn' : 'btn primary'
+      button.textContent = t(on ? 'pvp_turn_off' : 'pvp_turn_on')
+    }
+    button.addEventListener('click', async () => {
+      button.disabled = true
+      const r = report(await call('setPvp', !on))
+      button.disabled = false
+      if (r.ok) { on = r.on; draw() }
+    })
+    draw()
+    box.append(h('div', { class: 'card' }, h('h3', { text: t('srv_pvp') }), h('div', { class: 'row' }, badge, h('div', { class: 'grow dim', text: t('pvp_info') }), button)))
   }
   if (dens?.ok) {
     const sliders = {}

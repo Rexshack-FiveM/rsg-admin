@@ -19,7 +19,7 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 - **Logs**: searchable, paged audit log of every staff action.
 - **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions, and the automatic balance: approve, undo or lock its changes, or switch it to automatic or off (needs rsg-economy; level 2).
 - **Anti-cheat**: players with strikes (clear them), detections of the last 24 hours, recent detections (needs rsg-anticheat; level 2).
-- **Server**: announcements, resource start/stop/restart, world density sliders.
+- **Server**: announcements, resource start/stop/restart, world density sliders, and the switch for fighting between players (PVP; needs rsg-core 2.28.0; level 2).
 - 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro (`rsg_locale` convar).
 
 ## Install
@@ -118,3 +118,6 @@ New Deaths tab with the death log of rsg-core 2.27.0. Update rsg-core at the sam
 
 ## 1.18.1
 In the item form of an attachment, clearing and setting a weapon again keeps the component and magazine size of that weapon (rsg-inventory 2.24.0).
+
+## 1.19.0: PVP switch
+The Server tab has a button that turns fighting between players on or off for the whole server. Update rsg-core to 2.28.0 at the same time.

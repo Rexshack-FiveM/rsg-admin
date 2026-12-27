@@ -74,3 +74,14 @@ Admin.reg('setDensity', 'density', function(src, key, percent)
     Admin.log(src, 'density', tostring(key), tostring(percent or ''))
     return { ok = true }
 end)
+
+-- Fighting between players, for the whole server (rsg-core 2.28.0).
+Admin.reg('pvp', 'pvp', function() return { ok = true, on = core:GetPvp() == true } end)
+
+Admin.reg('setPvp', 'pvp', function(src, on)
+    if type(on) ~= 'boolean' then return fail('err_generic') end
+    if core:GetPvp() == on then return { ok = true, on = on } end
+    if not core:SetPvp(on) then return fail('err_generic') end
+    Admin.log(src, 'pvp', '', on and 'on' or 'off')
+    return { ok = true, on = on }
+end)

@@ -541,5 +541,11 @@
   "cause_starve": "Hunger oder Durst",
   "cause_staff": "Vom Team getötet",
   "cause_unknown": "Unbekannt",
-  "err_kill": "Dieser Spieler liegt schon am Boden oder hat keinen Charakter geladen"
+  "err_kill": "Dieser Spieler liegt schon am Boden oder hat keinen Charakter geladen",
+  "srv_pvp": "Kampf zwischen Spielern (PVP)",
+  "pvp_on": "An",
+  "pvp_off": "Aus",
+  "pvp_info": "Gilt für den ganzen Server, auch für Spieler, die später beitreten. Solange es aus ist, können Spieler sich nicht gegenseitig verletzen. Auch der Elektroschocker der Polizei wirkt dann nicht auf Spieler.",
+  "pvp_turn_on": "PVP einschalten",
+  "pvp_turn_off": "PVP ausschalten"
 }

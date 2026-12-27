@@ -4,13 +4,13 @@
 NUI admin panel. The server decides everything: every NUI call goes through a whitelisted server callback that checks the ACE level and the action's level in `Config.Levels`, validates input, applies the action and writes the audit log.
 
 ## Dependencies
-rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `OfflineMoney`, `OfflineJob`, `Save`, `SetJob`, `GetJobs`, `Revive`, `SetDensity`), oxmysql, and rsg-inventory for item and inventory features (`Items`, `AddItem`, `RemoveItem`, `ClearInventory`, `ForceOpenInventory`, `AddItemDefinition`, `RemoveItemDefinition`, `ReloadItems`).
+rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `OfflineMoney`, `OfflineJob`, `Save`, `SetJob`, `GetJobs`, `Revive`, `SetDensity`, `GetPvp`, `SetPvp`), oxmysql, and rsg-inventory for item and inventory features (`Items`, `AddItem`, `RemoveItem`, `ClearInventory`, `ForceOpenInventory`, `AddItemDefinition`, `RemoveItemDefinition`, `ReloadItems`).
 
 ## Permissions (ACE)
 - `rsg.admin`: level 2, everything.
 - `rsg.mod`: level 1 (view players, goto, bring, spectate, freeze, heal, revive, message, warn, kick, noclip, invisible, coords, teleport, announce, server info).
 - Level 1 also: reports, deaths, history, add a note.
-- Level 2 only: characters (offline), properties, delete from the history, kill, ban, set job, money, items, inventory, god mode, stamina, vehicles, resources, density, item editor, bans, logs.
+- Level 2 only: characters (offline), properties, delete from the history, kill, ban, set job, money, items, inventory, god mode, stamina, vehicles, resources, density, PVP, item editor, bans, logs.
 - With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
 
 ## Config (`shared/config.lua`)
@@ -25,7 +25,7 @@ Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, l
 Created automatically; `sql/rsg-admin.sql` is the manual option. Old logs are pruned after `LogKeepDays`.
 
 ## Server callbacks
-`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `itemsExport`, `itemsImport`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `deaths(search, page, playersOnly)`, `spectateStop`. `target` is a server ID or a citizen ID.
+`act`, `open`, `players`, `player`, `tool`, `spectatePos`, `bans`, `banId`, `unban`, `logs`, `items`, `itemSave`, `itemDelete`, `itemsExport`, `itemsImport`, `serverinfo`, `announce`, `resources`, `resourceAct`, `density`, `setDensity`, `pvp`, `setPvp(on)`, `reports(closed)`, `report(id)`, `reportClaim(id)`, `reportReply(id, text)`, `reportClose(id, text)`, `history(target)`, `noteAdd(target, text)`, `historyDelete(id)`, `characters(search)`, `character(citizenid)`, `characterAct(citizenid, action, data)`, `properties`, `propertyTake(type, key, owner)`, `deaths(search, page, playersOnly)`, `spectateStop`. `target` is a server ID or a citizen ID.
 
 ## Reports
 rsg-chat fires the server-only event `rsg-chat:server:report (src, text)` for each `/report`. A player has one open report at a time; the next `/report` is added to it. Answers go to the player as a notification and need them online; the first answer claims the report. Without rsg-chat there is no `/report`.
@@ -165,3 +165,6 @@ The Deaths tab shows the death log that rsg-core 2.27.0 keeps (table `rsg_deaths
 - "Not confirmed" at a killer means that only the game of the player who died named them; do not punish on that alone.
 - The Kill button goes through rsg-core's new export `Kill`, so the log shows which staff member did it.
 - The Discord posts come from rsg-core, channel `deaths`.
+
+## PVP switch
+In the Server tab, for level 2 (`Config.Levels.pvp`). It uses rsg-core's `GetPvp` and `SetPvp` (2.28.0), which also save it and tell the players. Every change is in the audit log and the Discord channel `admin` as `pvp`. What stops while PVP is off is listed in the PVP section of rsg-core's DOCS.

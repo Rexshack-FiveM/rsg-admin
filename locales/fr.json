@@ -541,5 +541,11 @@
   "cause_starve": "Faim ou soif",
   "cause_staff": "Tué par l'équipe",
   "cause_unknown": "Inconnue",
-  "err_kill": "Ce joueur est déjà à terre ou n'a pas de personnage chargé"
+  "err_kill": "Ce joueur est déjà à terre ou n'a pas de personnage chargé",
+  "srv_pvp": "Combat entre joueurs (PVP)",
+  "pvp_on": "Activé",
+  "pvp_off": "Désactivé",
+  "pvp_info": "Pour tout le serveur, y compris les joueurs qui arrivent plus tard. Quand il est désactivé, les joueurs ne peuvent pas se blesser entre eux. Le pistolet paralysant de la police n'agit alors pas non plus sur les joueurs.",
+  "pvp_turn_on": "Activer le PVP",
+  "pvp_turn_off": "Désactiver le PVP"
 }

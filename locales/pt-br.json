@@ -541,5 +541,11 @@
   "cause_starve": "Fome ou sede",
   "cause_staff": "Pela equipe",
   "cause_unknown": "Desconhecida",
-  "err_kill": "Este jogador já está caído ou não tem personagem carregado"
+  "err_kill": "Este jogador já está caído ou não tem personagem carregado",
+  "srv_pvp": "Combate entre jogadores (PVP)",
+  "pvp_on": "Ligado",
+  "pvp_off": "Desligado",
+  "pvp_info": "Vale para todo o servidor, inclusive para quem entrar depois. Enquanto está desligado, os jogadores não podem se ferir. A arma de choque da polícia também não funciona em jogadores.",
+  "pvp_turn_on": "Ligar PVP",
+  "pvp_turn_off": "Desligar PVP"
 }

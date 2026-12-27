@@ -541,5 +541,11 @@
   "cause_starve": "Głód lub pragnienie",
   "cause_staff": "Przez administrację",
   "cause_unknown": "Nieznana",
-  "err_kill": "Ten gracz już leży lub nie ma wczytanej postaci"
+  "err_kill": "Ten gracz już leży lub nie ma wczytanej postaci",
+  "srv_pvp": "Walka między graczami (PVP)",
+  "pvp_on": "Włączone",
+  "pvp_off": "Wyłączone",
+  "pvp_info": "Dotyczy całego serwera, także graczy, którzy dołączą później. Gdy jest wyłączone, gracze nie mogą się nawzajem ranić. Paralizator policji też wtedy nie działa na graczy.",
+  "pvp_turn_on": "Włącz PVP",
+  "pvp_turn_off": "Wyłącz PVP"
 }

@@ -541,5 +541,11 @@
   "cause_starve": "Hambre o sed",
   "cause_staff": "Por el personal",
   "cause_unknown": "Desconocida",
-  "err_kill": "Este jugador ya está en el suelo o no tiene un personaje cargado"
+  "err_kill": "Este jugador ya está en el suelo o no tiene un personaje cargado",
+  "srv_pvp": "Combate entre jugadores (PVP)",
+  "pvp_on": "Activado",
+  "pvp_off": "Desactivado",
+  "pvp_info": "Para todo el servidor, también para quienes entren más tarde. Mientras está desactivado, los jugadores no pueden hacerse daño. La pistola eléctrica de la policía tampoco funciona entonces con jugadores.",
+  "pvp_turn_on": "Activar PVP",
+  "pvp_turn_off": "Desactivar PVP"
 }

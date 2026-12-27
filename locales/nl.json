@@ -541,5 +541,11 @@
   "cause_starve": "Honger of dorst",
   "cause_staff": "Gedood door staf",
   "cause_unknown": "Onbekend",
-  "err_kill": "Deze speler ligt al neer of heeft geen personage geladen"
+  "err_kill": "Deze speler ligt al neer of heeft geen personage geladen",
+  "srv_pvp": "Vechten tussen spelers (PVP)",
+  "pvp_on": "Aan",
+  "pvp_off": "Uit",
+  "pvp_info": "Voor de hele server, ook voor spelers die later binnenkomen. Zolang het uit staat, kunnen spelers elkaar niet verwonden. Het stroomstootwapen van de politie werkt dan ook niet op spelers.",
+  "pvp_turn_on": "PVP aanzetten",
+  "pvp_turn_off": "PVP uitzetten"
 }

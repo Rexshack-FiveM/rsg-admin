@@ -541,5 +541,11 @@
   "cause_starve": "Foame sau sete",
   "cause_staff": "Ucis de personal",
   "cause_unknown": "Necunoscută",
-  "err_kill": "Acest jucător este deja la pământ sau nu are un personaj încărcat"
+  "err_kill": "Acest jucător este deja la pământ sau nu are un personaj încărcat",
+  "srv_pvp": "Lupta între jucători (PVP)",
+  "pvp_on": "Pornit",
+  "pvp_off": "Oprit",
+  "pvp_info": "Pentru tot serverul, inclusiv pentru jucătorii care intră mai târziu. Cât timp este oprit, jucătorii nu se pot răni între ei. Nici pistolul cu electroșocuri al poliției nu funcționează atunci pe jucători.",
+  "pvp_turn_on": "Pornește PVP",
+  "pvp_turn_off": "Oprește PVP"
 }

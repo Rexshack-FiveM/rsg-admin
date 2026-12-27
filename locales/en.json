@@ -541,5 +541,11 @@
   "cause_starve": "Hunger or thirst",
   "cause_staff": "Killed by staff",
   "cause_unknown": "Unknown",
-  "err_kill": "This player is already down or has no character loaded"
+  "err_kill": "This player is already down or has no character loaded",
+  "srv_pvp": "Fighting between players (PVP)",
+  "pvp_on": "On",
+  "pvp_off": "Off",
+  "pvp_info": "For the whole server, including players who join later. While it is off, players cannot hurt each other. The police stun gun does not work on players then either.",
+  "pvp_turn_on": "Turn PVP on",
+  "pvp_turn_off": "Turn PVP off"
 }
