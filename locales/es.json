@@ -547,5 +547,6 @@
   "pvp_off": "Desactivado",
   "pvp_info": "Para todo el servidor, también para quienes entren más tarde. Mientras está desactivado, los jugadores no pueden hacerse daño. La pistola eléctrica de la policía tampoco funciona entonces con jugadores.",
   "pvp_turn_on": "Activar PVP",
-  "pvp_turn_off": "Desactivar PVP"
+  "pvp_turn_off": "Desactivar PVP",
+  "prop_arcade": "Salones recreativos"
 }

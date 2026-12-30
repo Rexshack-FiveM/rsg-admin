@@ -547,5 +547,6 @@
   "pvp_off": "Desligado",
   "pvp_info": "Vale para todo o servidor, inclusive para quem entrar depois. Enquanto está desligado, os jogadores não podem se ferir. A arma de choque da polícia também não funciona em jogadores.",
   "pvp_turn_on": "Ligar PVP",
-  "pvp_turn_off": "Desligar PVP"
+  "pvp_turn_off": "Desligar PVP",
+  "prop_arcade": "Fliperamas"
 }

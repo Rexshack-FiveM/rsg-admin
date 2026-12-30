@@ -547,5 +547,6 @@
   "pvp_off": "Wyłączone",
   "pvp_info": "Dotyczy całego serwera, także graczy, którzy dołączą później. Gdy jest wyłączone, gracze nie mogą się nawzajem ranić. Paralizator policji też wtedy nie działa na graczy.",
   "pvp_turn_on": "Włącz PVP",
-  "pvp_turn_off": "Wyłącz PVP"
+  "pvp_turn_off": "Wyłącz PVP",
+  "prop_arcade": "Salony gier"
 }

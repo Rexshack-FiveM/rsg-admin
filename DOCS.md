@@ -168,3 +168,6 @@ The Deaths tab shows the death log that rsg-core 2.27.0 keeps (table `rsg_deaths
 
 ## PVP switch
 In the Server tab, for level 2 (`Config.Levels.pvp`). It uses rsg-core's `GetPvp` and `SetPvp` (2.28.0), which also save it and tell the players. Every change is in the audit log and the Discord channel `admin` as `pvp`. What stops while PVP is off is listed in the PVP section of rsg-core's DOCS.
+
+## 1.19.1: arcades
+The Properties tab shows the arcades of rsg-arcade and can take them back.

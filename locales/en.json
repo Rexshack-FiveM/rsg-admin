@@ -547,5 +547,6 @@
   "pvp_off": "Off",
   "pvp_info": "For the whole server, including players who join later. While it is off, players cannot hurt each other. The police stun gun does not work on players then either.",
   "pvp_turn_on": "Turn PVP on",
-  "pvp_turn_off": "Turn PVP off"
+  "pvp_turn_off": "Turn PVP off",
+  "prop_arcade": "Arcades"
 }

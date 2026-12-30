@@ -547,5 +547,6 @@
   "pvp_off": "Aus",
   "pvp_info": "Gilt für den ganzen Server, auch für Spieler, die später beitreten. Solange es aus ist, können Spieler sich nicht gegenseitig verletzen. Auch der Elektroschocker der Polizei wirkt dann nicht auf Spieler.",
   "pvp_turn_on": "PVP einschalten",
-  "pvp_turn_off": "PVP ausschalten"
+  "pvp_turn_off": "PVP ausschalten",
+  "prop_arcade": "Spielhallen"
 }

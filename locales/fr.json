@@ -547,5 +547,6 @@
   "pvp_off": "Désactivé",
   "pvp_info": "Pour tout le serveur, y compris les joueurs qui arrivent plus tard. Quand il est désactivé, les joueurs ne peuvent pas se blesser entre eux. Le pistolet paralysant de la police n'agit alors pas non plus sur les joueurs.",
   "pvp_turn_on": "Activer le PVP",
-  "pvp_turn_off": "Désactiver le PVP"
+  "pvp_turn_off": "Désactiver le PVP",
+  "prop_arcade": "Salles d'arcade"
 }

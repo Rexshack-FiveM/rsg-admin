@@ -121,3 +121,6 @@ In the item form of an attachment, clearing and setting a weapon again keeps the
 
 ## 1.19.0: PVP switch
 The Server tab has a button that turns fighting between players on or off for the whole server. Update rsg-core to 2.28.0 at the same time.
+
+## 1.19.1: arcades
+The Properties tab shows the arcades of rsg-arcade and can take them back.

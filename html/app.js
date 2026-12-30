@@ -508,7 +508,7 @@ async function viewProperties(box, token) {
   const search = h('input', { placeholder: t('search'), oninput: () => draw() })
   function draw() {
     const q = search.value.toLowerCase(), of = k => all.filter(p => !k || p.type === k)
-    chips.replaceChildren(...['', 'home', 'business', 'club', 'plant', 'company', 'carwash', 'weedshop', 'helitours'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
+    chips.replaceChildren(...['', 'home', 'business', 'club', 'plant', 'company', 'carwash', 'weedshop', 'helitours', 'arcade'].filter(k => !k || of(k).length).map(k => h('button', { class: S.propType === k ? 'btn small on' : 'btn small', text: `${k ? t('prop_' + k) : t('category_all')} (${of(k).length})`, onclick: () => { S.propType = k; draw() } })))
     const rows = of(S.propType).filter(p => !q || `${p.label} ${p.name} ${p.owner}`.toLowerCase().includes(q))
     table.replaceChildren(rows.length ? h('table', { class: 'mt' }, h('tr', {}, ['prop_type', 'name', 'prop_owner', 'prop_price', 'prop_state', ''].map(k => h('th', { text: k ? t(k) : '' }))),
       rows.map(p => h('tr', {}, h('td', {}, h('span', { class: 'badge', text: t('prop_' + p.type) })), h('td', { text: p.label }), h('td', { text: `${p.name} (${p.owner})` }), h('td', { text: p.kind === 'rented' ? '-' : money(p.price) }), h('td', { class: 'dim', text: propState(p) }),

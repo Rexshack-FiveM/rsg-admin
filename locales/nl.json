@@ -547,5 +547,6 @@
   "pvp_off": "Uit",
   "pvp_info": "Voor de hele server, ook voor spelers die later binnenkomen. Zolang het uit staat, kunnen spelers elkaar niet verwonden. Het stroomstootwapen van de politie werkt dan ook niet op spelers.",
   "pvp_turn_on": "PVP aanzetten",
-  "pvp_turn_off": "PVP uitzetten"
+  "pvp_turn_off": "PVP uitzetten",
+  "prop_arcade": "Speelhallen"
 }

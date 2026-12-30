@@ -547,5 +547,6 @@
   "pvp_off": "Oprit",
   "pvp_info": "Pentru tot serverul, inclusiv pentru jucătorii care intră mai târziu. Cât timp este oprit, jucătorii nu se pot răni între ei. Nici pistolul cu electroșocuri al poliției nu funcționează atunci pe jucători.",
   "pvp_turn_on": "Pornește PVP",
-  "pvp_turn_off": "Oprește PVP"
+  "pvp_turn_off": "Oprește PVP",
+  "prop_arcade": "Săli de jocuri"
 }
