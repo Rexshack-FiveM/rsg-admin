@@ -548,5 +548,16 @@
   "pvp_info": "Pour tout le serveur, y compris les joueurs qui arrivent plus tard. Quand il est désactivé, les joueurs ne peuvent pas se blesser entre eux. Le pistolet paralysant de la police n'agit alors pas non plus sur les joueurs.",
   "pvp_turn_on": "Activer le PVP",
   "pvp_turn_off": "Désactiver le PVP",
-  "prop_arcade": "Salles d'arcade"
+  "prop_arcade": "Salles d'arcade",
+  "ac_log_only": "Journal seulement",
+  "ac_log_only_info": "Personne n'est exclu ni banni. « Aurait » montre ce qui se serait passé. À désactiver dans rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Détections passées",
+  "ac_shot": "Capture",
+  "ac_shot_note": "Faite par le jeu du joueur lui-même : un cheat peut la bloquer ou la falsifier. Ne décidez jamais sur l'image seule.",
+  "ac_a_flag": "détecté",
+  "ac_a_kick": "exclu",
+  "ac_a_ban": "banni",
+  "ac_a_would_kick": "aurait exclu",
+  "ac_a_would_ban": "aurait banni",
+  "close": "Fermer"
 }

@@ -33,6 +33,9 @@ Config.MaxLocations = 100 -- most teleport presets that can be added from the pa
 Config.ItemCategories = { 'food', 'drink', 'medical', 'weapon', 'ammo', 'attachment', 'container', 'tool', 'material', 'clothing', 'valuable', 'misc' }
 Config.ProtectedResources = { 'rsg-admin', 'rsg-core', 'oxmysql' } -- cannot be stopped or restarted from the panel
 Config.BanIdentifiers = { 'license', 'license2', 'discord', 'fivem', 'steam', 'xbl', 'live' } -- what a ban matches on (never the IP)
+-- A ban also keeps the player tokens that FiveM gives a computer, so a new account on the same computer is refused. Single tokens can be
+-- the same on different computers, so at least Matches of them have to fit.
+Config.BanTokens = { Enabled = true, Matches = 2 }
 Config.LogKeepDays = 90
 Config.PlayerRefresh = 5000 -- ms between player list refreshes while the panel is open
 Config.NoclipSpeeds = { 4.0, 12.0, 30.0, 70.0, 160.0 } -- metres per second; the scroll wheel changes the speed while in noclip (Shift is 2.5x faster)

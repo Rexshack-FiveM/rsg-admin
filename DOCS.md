@@ -14,7 +14,7 @@ rsg-core (uses `GetPlayerData`, `AddMoney`, `RemoveMoney`, `OfflineMoney`, `Offl
 - With `Config.ProtectAdmins`, punitive actions against staff of equal or higher level are refused.
 
 ## Config (`shared/config.lua`)
-Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, logged as `tool:teleport` with the coordinates), `DeleteVehicleCommand` (`/dv`, level 2, logged as `tool:vehicle`), noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations` (fixed presets), `MaxLocations` and the `locations` level (2). Presets added with the Add location button in Tools > Teleport are saved in the table `rsg_admin_locations` (created on start, also in `sql/rsg-admin.sql`) and shared by all staff; the server takes your own position when the coordinates are left empty. Add and remove are logged as `location:add` and `location:delete`; callbacks `locationAdd(label, x, y, z)` and `locationDelete(id)`.
+Command, key, `TeleportCommand` (`/tp x y z`, level 1 like the panel teleport, logged as `tool:teleport` with the coordinates), `DeleteVehicleCommand` (`/dv`, level 2, logged as `tool:vehicle`), noclip key and speeds, `Levels`, `MaxMoney`, `MaxItemCount`, `ProtectedResources` (cannot be stopped or restarted), `BanTokens`, `BanIdentifiers` (the IP is never stored or used), `LogKeepDays`, `PlayerRefresh`, `QuickVehicles`, `Locations` (fixed presets), `MaxLocations` and the `locations` level (2). Presets added with the Add location button in Tools > Teleport are saved in the table `rsg_admin_locations` (created on start, also in `sql/rsg-admin.sql`) and shared by all staff; the server takes your own position when the coordinates are left empty. Add and remove are logged as `location:add` and `location:delete`; callbacks `locationAdd(label, x, y, z)` and `locationDelete(id)`.
 
 ## Database
 - `rsg_admin_bans (id, name, identifiers JSON, reason, admin, created, expires)`
@@ -46,7 +46,7 @@ The Set job action has three modes: set as working job (also holds it), add as e
 Needs rsg-economy (started) and level 2 (`Config.Levels.economy`). Callbacks: `economy(hours)` (overview and recent ledger), `economyStats(hours)` (graph data from rsg-economy's `GetStats`: the Statistics card with a 24 hours / 7 days / 30 days switch, drawn as plain SVG with a hover read-out), `economySet(key, value)` (price multipliers, taxes, fees, payroll switch) and `economyTreasury(amount, reason)` (add or remove treasury money). Every change is written to the audit log (`economy`, `treasury`) and to the Discord admin channel.
 
 ## Anti-cheat tab
-Needs rsg-anticheat started and level 2 (`Config.Levels.anticheat`). Callbacks `anticheat` (stats, strikes, recent log) and `anticheatClear(id)`. rsg-admin also exports `BanPlayer(target, reason, hours, by)` for server resources (used by rsg-anticheat) and calls rsg-anticheat's `Grace` before bring and return so staff teleports are not flagged.
+Needs rsg-anticheat started and level 2 (`Config.Levels.anticheat`). Callbacks `anticheat` (stats, strikes, recent log), `anticheatClear(id)`, `anticheatPlayer(id)` and `anticheatShot(id)` (id of a detection; both need rsg-anticheat 1.6.0). rsg-admin also exports `BanPlayer(target, reason, hours, by)` for server resources (used by rsg-anticheat) and calls rsg-anticheat's `Grace` before bring and return so staff teleports are not flagged.
 
 ## Items editor
 Every item can have a `category` (letters, digits, `_` or `-`). The editor offers `Config.ItemCategories` and any name already in use, and you can type a new one. Items without one are sorted automatically: weapons, attachments, containers, ammo (named by a weapon's `weapon.ammo`), food, drink, medical, otherwise misc. Categories show as filter buttons above the list.
@@ -171,3 +171,6 @@ In the Server tab, for level 2 (`Config.Levels.pvp`). It uses rsg-core's `GetPvp
 
 ## 1.19.1: arcades
 The Properties tab shows the arcades of rsg-arcade and can take them back.
+
+## 1.20.0: player tokens in bans
+Tokens are saved in `rsg_admin_bans.identifiers` as `token:<value>` and are never sent to the panel. A connecting player is refused on one equal identifier or on `BanTokens.Matches` equal tokens. People who share a computer are refused together; set `Enabled = false` to go without. Bans by identifier and of offline characters have no tokens.

@@ -548,5 +548,16 @@
   "pvp_info": "Voor de hele server, ook voor spelers die later binnenkomen. Zolang het uit staat, kunnen spelers elkaar niet verwonden. Het stroomstootwapen van de politie werkt dan ook niet op spelers.",
   "pvp_turn_on": "PVP aanzetten",
   "pvp_turn_off": "PVP uitzetten",
-  "prop_arcade": "Speelhallen"
+  "prop_arcade": "Speelhallen",
+  "ac_log_only": "Alleen loggen",
+  "ac_log_only_info": "Niemand wordt gekickt of verbannen. \"Zou\" laat zien wat er gebeurd zou zijn. Uitzetten in rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Eerdere detecties",
+  "ac_shot": "Screenshot",
+  "ac_shot_note": "Gemaakt door het spel van de speler zelf: een cheat kan het blokkeren of vervalsen. Beslis nooit alleen op de afbeelding.",
+  "ac_a_flag": "gedetecteerd",
+  "ac_a_kick": "gekickt",
+  "ac_a_ban": "verbannen",
+  "ac_a_would_kick": "zou kicken",
+  "ac_a_would_ban": "zou verbannen",
+  "close": "Sluiten"
 }

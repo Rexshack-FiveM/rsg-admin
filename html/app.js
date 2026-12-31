@@ -56,7 +56,7 @@ function fmtUptime(s) {
 const money = n => `$${Number(n || 0).toLocaleString()}`
 
 /* ------------------------------------------------------------------ modal */
-// custom: a ready-made form instead of fields. wide: a large window that a click outside does not close.
+// custom: a ready-made form instead of fields. wide: a large window that a click outside does not close. Without onSubmit there is only a close button.
 function modal({ title, text, fields = [], custom, wide, submit, danger, onSubmit }) {
   const inputs = {}
   const err = h('div', { class: 'err' })
@@ -87,7 +87,7 @@ function modal({ title, text, fields = [], custom, wide, submit, danger, onSubmi
   }
   body.addEventListener('input', () => { err.textContent = '' })
   const close = () => { overlay.remove(); S.modal = null }
-  const ok = h('button', { class: `btn ${danger ? 'red' : 'primary'}`, text: submit || t('confirm'), onclick: async () => {
+  const ok = onSubmit && h('button', { class: `btn ${danger ? 'red' : 'primary'}`, text: submit || t('confirm'), onclick: async () => {
     const values = {}
     for (const f of fields) values[f.key] = f.type === 'number' ? Number(inputs[f.key].value) : inputs[f.key].value
     ok.disabled = true
@@ -98,7 +98,7 @@ function modal({ title, text, fields = [], custom, wide, submit, danger, onSubmi
   } })
   const overlay = h('div', { class: 'overlay', onmousedown: e => { if (e.target === overlay && !wide) close() } },
     h('div', { class: wide ? 'modal wide' : 'modal' }, h('div', { class: 'modal-head', text: title }), body, err,
-      h('div', { class: 'modal-foot' }, h('button', { class: 'btn', text: t('cancel'), onclick: close }), ok)))
+      h('div', { class: 'modal-foot' }, h('button', { class: 'btn', text: t(onSubmit ? 'cancel' : 'close'), onclick: close }), ok)))
   S.modal = { close, ok }
   document.getElementById('modal-root').append(overlay)
   const first = body.querySelector('input:not([readonly]), textarea, select')
@@ -1416,11 +1416,30 @@ async function viewEconomy(box, token) {
       : h('div', { class: 'dim', text: t('eco_none') })))
 }
 
+const acAction = a => h('span', { class: `badge ${a === 'ban' || a === 'kick' ? 'bad' : ''}`, text: ['flag', 'kick', 'ban', 'would_kick', 'would_ban'].includes(a) ? t('ac_a_' + a) : a })
+const acShotButton = r => Number(r.shot) ? h('button', { class: 'btn small', text: t('ac_shot'), onclick: () => acShot(r) }) : null
+
+async function acShot(r) {
+  const res = await call('anticheatShot', r.id)
+  if (!res?.ok || !/^data:image\/[a-z]+;base64,/.test(res.picture)) return toast(errText(res), false)
+  if (S.modal) S.modal.close()
+  modal({ title: `${t('ac_shot')}: ${r.check_name}, ${fmtTime(r.created)}`, wide: true, custom: h('div', {}, h('img', { class: 'acshot', alt: t('ac_shot'), src: res.picture }), h('div', { class: 'hint', text: t('ac_shot_note') })) })
+}
+
+async function acPlayer(id) {
+  const res = await call('anticheatPlayer', id)
+  if (!res?.ok) return toast(errText(res), false)
+  modal({ title: `${t('ac_past')}: ${res.name}`, wide: true, custom: h('table', {}, h('tr', {}, [t('ac_when'), t('ac_check'), t('ac_details'), t('ac_points'), t('ac_action'), ''].map(x => h('th', { text: x }))),
+    res.rows.map(r => h('tr', {}, h('td', { class: 'dim', text: fmtTime(r.created) }), h('td', { text: r.check_name }), h('td', { class: 'dim', text: r.details }), h('td', { text: String(r.points) }),
+      h('td', {}, acAction(r.action)), h('td', {}, acShotButton(r))))) })
+}
+
 async function viewAnticheat(box, token) {
   const res = await call('anticheat')
   if (token !== renderToken) return
   if (!res?.ok) return box.append(h('div', { class: 'card', text: errText(res) }))
   box.append(h('div', { class: 'grid c3' }, stat(t('ac_detections'), String(res.stats.detections), 'anticheat'), stat(t('ac_kicks'), String(res.stats.kicks), 'user'), stat(t('ac_bans'), String(res.stats.bans), 'bans')))
+  if (res.stats.logOnly) box.append(h('div', { class: 'card mt' }, h('div', { class: 'row' }, h('span', { class: 'badge bad', text: '! ' + t('ac_log_only') }), h('div', { class: 'grow dim', text: t('ac_log_only_info') }))))
   box.append(h('div', { class: 'dim', text: t('ac_hint') }))
   const strikes = h('div', { class: 'card' }, h('h3', { text: t('ac_strikes') }))
   const drawStrikes = () => {
@@ -1437,8 +1456,9 @@ async function viewAnticheat(box, token) {
   box.append(strikes)
   const when = ts => { const d = new Date(Number(ts) * 1000); return isNaN(d) ? '' : d.toLocaleString() }
   box.append(h('div', { class: 'card' }, h('h3', { text: t('ac_recent') }),
-    res.recent.length ? h('table', { class: 'mt' }, h('tr', {}, [t('ac_when'), t('ac_player'), t('ac_check'), t('ac_details'), t('ac_points'), t('ac_action')].map(x => h('th', { text: x }))),
+    res.recent.length ? h('table', { class: 'mt' }, h('tr', {}, [t('ac_when'), t('ac_player'), t('ac_check'), t('ac_details'), t('ac_points'), t('ac_action'), ''].map(x => h('th', { text: x }))),
       res.recent.map(r => h('tr', {}, h('td', { class: 'dim', text: when(r.created) }), h('td', { text: r.name }), h('td', { text: r.check_name }), h('td', { class: 'dim', text: r.details }),
-        h('td', { text: String(r.points) }), h('td', {}, h('span', { class: 'badge', text: r.action })))))
+        h('td', { text: String(r.points) }), h('td', {}, acAction(r.action)),
+        h('td', {}, r.id ? h('button', { class: 'btn small', text: t('ac_past'), title: r.name, onclick: () => acPlayer(r.id) }) : null, ' ', acShotButton(r)))))
       : h('div', { class: 'dim', text: t('ac_none') })))
 }

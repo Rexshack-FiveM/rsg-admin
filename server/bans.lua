@@ -17,6 +17,31 @@ local function identifiersOf(src)
     return out
 end
 
+-- The tokens of the player's computer, saved with the identifiers as 'token:...'. Never shown in the panel.
+local function tokensOf(src)
+    local out = {}
+    if not Config.BanTokens.Enabled then return out end
+    for i = 0, (GetNumPlayerTokens(src) or 0) - 1 do
+        local token = GetPlayerToken(src, i)
+        if token and token ~= '' then out[#out + 1] = 'token:' .. token end
+    end
+    return out
+end
+
+-- For a new ban of a connected player: identifiers and tokens. Nil when there is no identifier.
+local function banIds(src)
+    local ids = identifiersOf(src)
+    if #ids == 0 then return nil end
+    for _, token in ipairs(tokensOf(src)) do ids[#ids + 1] = token end
+    return ids
+end
+
+local function shown(ids)
+    local out = {}
+    for _, id in ipairs(ids) do if id:sub(1, 6) ~= 'token:' then out[#out + 1] = id end end
+    return out
+end
+
 -- The license history is kept under: license2 first, like the characters.
 local function licenseIn(ids)
     local found
@@ -56,14 +81,20 @@ end)
 
 local function active(ban) return ban.expires == 0 or ban.expires > os.time() end
 
-local function find(ids)
+local function find(ids, tokens)
+    local mine = {}
+    for _, id in ipairs(ids) do mine[id] = true end
+    for _, token in ipairs(tokens) do mine[token] = true end
     for _, ban in ipairs(Bans.list) do
         if active(ban) then
-            for _, a in ipairs(ban.ids) do
-                for _, b in ipairs(ids) do
-                    if a == b then return ban end
+            local same = 0
+            for _, id in ipairs(ban.ids) do
+                if mine[id] then
+                    if id:sub(1, 6) ~= 'token:' then return ban end
+                    same = same + 1
                 end
             end
+            if same > 0 and same >= Config.BanTokens.Matches then return ban end
         end
     end
 end
@@ -84,12 +115,17 @@ local function insert(name, ids, reason, adminName, hours)
     return ban
 end
 
+-- Writing the ban takes a moment. When the player left meanwhile, their server ID may already belong to someone else.
+local function drop(target, who, text)
+    if GetPlayerName(target) and Admin.license(target) == who then DropPlayer(target, text) end
+end
+
 -- Bans a connected player and drops them.
 function Bans.add(src, target, reason, hours)
-    local ids = identifiersOf(target)
-    if #ids == 0 then return fail('err_generic') end
+    local ids, who = banIds(target), Admin.license(target)
+    if not ids then return fail('err_generic') end
     local ban = insert(GetPlayerName(target) or '?', ids, reason, src == 0 and 'console' or (GetPlayerName(src) or '?'), hours)
-    DropPlayer(target, L('banned', reason, untilText(ban)))
+    drop(target, who, L('banned', reason, untilText(ban)))
     return { ok = true, detail = ('%s, %s'):format(reason, hours == 0 and 'permanent' or hours .. 'h') }
 end
 
@@ -97,12 +133,12 @@ end
 exports('BanPlayer', function(target, reason, hours, by)
     target = tonumber(target)
     if not target or not GetPlayerName(target) then return false end
-    local ids = identifiersOf(target)
-    if #ids == 0 then return false end
+    local ids, name, who = banIds(target), GetPlayerName(target), Admin.license(target)
+    if not ids then return false end
     reason, hours = tostring(reason or 'banned'):sub(1, 250), math.max(0, math.tointeger(hours) or 0)
-    local ban = insert(GetPlayerName(target) or '?', ids, reason, tostring(by or 'resource'):sub(1, 100), hours)
-    Admin.log(0, 'ban', GetPlayerName(target) or '?', reason)
-    DropPlayer(target, L('banned', reason, untilText(ban)))
+    local ban = insert(name, ids, reason, tostring(by or 'resource'):sub(1, 100), hours)
+    Admin.log(0, 'ban', name, reason)
+    drop(target, who, L('banned', reason, untilText(ban)))
     return true
 end)
 
@@ -115,7 +151,7 @@ AddEventHandler('playerConnecting', function(_, _, deferrals)
         if Bans.ready then break end
         Wait(250)
     end
-    local ban = find(identifiersOf(src))
+    local ban = find(identifiersOf(src), tokensOf(src))
     if ban then deferrals.done(L('banned', ban.reason, untilText(ban))) else deferrals.done() end
 end)
 
@@ -124,10 +160,10 @@ Admin.reg('bans', 'bans', function(_, search)
     local out = {}
     for i = #Bans.list, 1, -1 do
         local ban = Bans.list[i]
-        local hay = (ban.name .. ' ' .. ban.reason .. ' ' .. table.concat(ban.ids, ' ')):lower()
+        local hay = (ban.name .. ' ' .. ban.reason .. ' ' .. table.concat(shown(ban.ids), ' ')):lower()
         if needle == '' or hay:find(needle, 1, true) then
             out[#out + 1] = { id = ban.id, name = ban.name, reason = ban.reason, admin = ban.admin, created = ban.created, expires = ban.expires,
-                active = active(ban), identifiers = ban.ids }
+                active = active(ban), identifiers = shown(ban.ids) }
             if #out >= 200 then break end
         end
     end

@@ -548,5 +548,16 @@
   "pvp_info": "Vale para todo o servidor, inclusive para quem entrar depois. Enquanto está desligado, os jogadores não podem se ferir. A arma de choque da polícia também não funciona em jogadores.",
   "pvp_turn_on": "Ligar PVP",
   "pvp_turn_off": "Desligar PVP",
-  "prop_arcade": "Fliperamas"
+  "prop_arcade": "Fliperamas",
+  "ac_log_only": "Somente registro",
+  "ac_log_only_info": "Ninguém é expulso nem banido. \"Seria\" mostra o que teria acontecido. Desative em rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Detecções anteriores",
+  "ac_shot": "Captura de tela",
+  "ac_shot_note": "Feita pelo próprio jogo do jogador: um cheat pode bloquear ou falsificar. Nunca decida só pela imagem.",
+  "ac_a_flag": "detectado",
+  "ac_a_kick": "expulso",
+  "ac_a_ban": "banido",
+  "ac_a_would_kick": "seria expulso",
+  "ac_a_would_ban": "seria banido",
+  "close": "Fechar"
 }

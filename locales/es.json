@@ -548,5 +548,16 @@
   "pvp_info": "Para todo el servidor, también para quienes entren más tarde. Mientras está desactivado, los jugadores no pueden hacerse daño. La pistola eléctrica de la policía tampoco funciona entonces con jugadores.",
   "pvp_turn_on": "Activar PVP",
   "pvp_turn_off": "Desactivar PVP",
-  "prop_arcade": "Salones recreativos"
+  "prop_arcade": "Salones recreativos",
+  "ac_log_only": "Solo registro",
+  "ac_log_only_info": "Nadie es expulsado ni baneado. La forma «habría» muestra lo que habría pasado. Se desactiva en rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Detecciones anteriores",
+  "ac_shot": "Captura",
+  "ac_shot_note": "La hace el propio juego del jugador: un cheat puede bloquearla o falsificarla. Nunca decidas solo por la imagen.",
+  "ac_a_flag": "detectado",
+  "ac_a_kick": "expulsado",
+  "ac_a_ban": "baneado",
+  "ac_a_would_kick": "habría expulsado",
+  "ac_a_would_ban": "habría baneado",
+  "close": "Cerrar"
 }

@@ -548,5 +548,16 @@
   "pvp_info": "For the whole server, including players who join later. While it is off, players cannot hurt each other. The police stun gun does not work on players then either.",
   "pvp_turn_on": "Turn PVP on",
   "pvp_turn_off": "Turn PVP off",
-  "prop_arcade": "Arcades"
+  "prop_arcade": "Arcades",
+  "ac_log_only": "Log-only mode",
+  "ac_log_only_info": "Nobody is kicked or banned. \"Would\" shows what would have happened. Turn it off in rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Past detections",
+  "ac_shot": "Screenshot",
+  "ac_shot_note": "Made by the player's own game: a cheat can block or fake it. Never decide on the picture alone.",
+  "ac_a_flag": "detected",
+  "ac_a_kick": "kicked",
+  "ac_a_ban": "banned",
+  "ac_a_would_kick": "would kick",
+  "ac_a_would_ban": "would ban",
+  "close": "Close"
 }

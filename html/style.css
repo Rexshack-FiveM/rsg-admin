@@ -203,3 +203,6 @@ td.piccell { width: 44px; padding-right: 0; }
 .bigpic { min-height: 96px; margin-bottom: 6px; }
 summary:focus-visible, .kind:focus-visible { outline: 2px solid var(--accent2); outline-offset: 2px; }
 .modal-body .implist { max-height: 110px; overflow-y: auto; padding: 8px 11px; background: var(--surface2); border: 1px solid var(--line); border-radius: 8px; font-size: 12px; overflow-wrap: anywhere; }
+
+/* picture of an anti-cheat detection */
+.acshot { display: block; width: 100%; border-radius: 8px; border: 1px solid var(--line); }

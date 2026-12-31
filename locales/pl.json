@@ -548,5 +548,16 @@
   "pvp_info": "Dotyczy całego serwera, także graczy, którzy dołączą później. Gdy jest wyłączone, gracze nie mogą się nawzajem ranić. Paralizator policji też wtedy nie działa na graczy.",
   "pvp_turn_on": "Włącz PVP",
   "pvp_turn_off": "Wyłącz PVP",
-  "prop_arcade": "Salony gier"
+  "prop_arcade": "Salony gier",
+  "ac_log_only": "Tylko zapis",
+  "ac_log_only_info": "Nikt nie jest wyrzucany ani banowany. „Byłby” pokazuje, co by się stało. Wyłącz w rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Wcześniejsze wykrycia",
+  "ac_shot": "Zrzut ekranu",
+  "ac_shot_note": "Wykonany przez grę samego gracza: cheat może go zablokować lub sfałszować. Nigdy nie decyduj tylko na podstawie obrazu.",
+  "ac_a_flag": "wykryto",
+  "ac_a_kick": "wyrzucony",
+  "ac_a_ban": "zbanowany",
+  "ac_a_would_kick": "byłby wyrzucony",
+  "ac_a_would_ban": "byłby zbanowany",
+  "close": "Zamknij"
 }

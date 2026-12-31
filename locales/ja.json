@@ -548,5 +548,16 @@
   "pvp_info": "サーバー全体に適用され、後から参加するプレイヤーも対象です。オフの間、プレイヤー同士でダメージを与えることはできません。警察のスタンガンもプレイヤーには効きません。",
   "pvp_turn_on": "PVPをオンにする",
   "pvp_turn_off": "PVPをオフにする",
-  "prop_arcade": "ゲームセンター"
+  "prop_arcade": "ゲームセンター",
+  "ac_log_only": "記録のみモード",
+  "ac_log_only_info": "誰もキックやBANはされません。「対象」は本来行われた処分を示します。rsg-anticheat の Config.LogOnly で解除できます。",
+  "ac_past": "過去の検出",
+  "ac_shot": "スクリーンショット",
+  "ac_shot_note": "プレイヤー自身のゲームが撮影したものです。チートは妨害や偽造ができるため、画像だけで判断しないでください。",
+  "ac_a_flag": "検出",
+  "ac_a_kick": "キック",
+  "ac_a_ban": "BAN",
+  "ac_a_would_kick": "キック対象",
+  "ac_a_would_ban": "BAN対象",
+  "close": "閉じる"
 }

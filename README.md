@@ -14,11 +14,11 @@ Full NUI admin panel for the RSG Framework on FiveM for GTA V Enhanced. Press **
 - `/dv` deletes the vehicle you are sitting in (needs the vehicle permission; rename or disable it with `Config.DeleteVehicleCommand`).
 - **Tools**: noclip (also `F2`), god mode, invisible, infinite stamina, live coordinates, copy coordinates, teleport (waypoint, coordinates, presets; admins can add and remove presets from the panel), vehicle spawn, repair, clean, flip, tune, delete.
 - **Items**: create, edit and delete items in the rsg-inventory database (needs rsg-inventory 2.3.0 or newer), sorted into categories with filter buttons and pictures. A new item starts with what it is (food, drink, medical, weapon, ammo, attachment, container or something else) and only asks what matters for that; copying an existing item works too.
-- **Bans**: search, unban, ban by identifier. Bans are enforced when a player connects.
+- **Bans**: search, unban, ban by identifier. A ban also recognises the computer (player tokens). Bans are enforced when a player connects.
 - **Deaths**: every player death with cause, weapon, killer, distance and place, searchable, with a button to go there (needs rsg-core 2.27.0; moderators too).
 - **Logs**: searchable, paged audit log of every staff action.
 - **Economy**: money supply, treasury, price multipliers, taxes, fees, payroll switch, graphs (money created and removed, money in circulation, treasury) for 24 hours, 7 days or 30 days, money created and removed by source, recent transactions, and the automatic balance: approve, undo or lock its changes, or switch it to automatic or off (needs rsg-economy; level 2).
-- **Anti-cheat**: players with strikes (clear them), detections of the last 24 hours, recent detections (needs rsg-anticheat; level 2).
+- **Anti-cheat**: players with strikes (clear them), detections of the last 24 hours, recent detections, past detections of a player and screenshots (needs rsg-anticheat; level 2).
 - **Server**: announcements, resource start/stop/restart, world density sliders, and the switch for fighting between players (PVP; needs rsg-core 2.28.0; level 2).
 - 10 languages: en, de, el, es, fr, ja, nl, pl, pt-br, ro (`rsg_locale` convar).
 
@@ -124,3 +124,12 @@ The Server tab has a button that turns fighting between players on or off for th
 
 ## 1.19.1: arcades
 The Properties tab shows the arcades of rsg-arcade and can take them back.
+
+## 1.20.0: anti-cheat
+Update rsg-anticheat to 1.6.0 at the same time.
+- The Anti-cheat tab shows when log-only mode is on, a player's past detections, and the screenshot of a detection.
+- New bans of connected players also match on FiveM's player tokens, so a new account on the same computer is refused (`Config.BanTokens`). At least two tokens have to fit. Bans from before this version have no tokens.
+- A player who leaves while their ban is being written no longer gets the next player with that server ID dropped.
+
+## License
+Copyright (C) 2026 RexShack. Released under the [GNU General Public License v3.0](LICENSE) (GPLv3).

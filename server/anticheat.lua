@@ -21,3 +21,22 @@ Admin.reg('anticheatClear', 'anticheat', function(src, id)
     Admin.log(src, 'anticheat', Admin.who(id), 'strikes cleared')
     return { ok = true }
 end)
+
+-- Past detections of the player of one detection.
+Admin.reg('anticheatPlayer', 'anticheat', function(_, id)
+    local e = ac()
+    if not e then return fail('err_no_anticheat') end
+    id = Admin.int(id, 1, 4294967295)
+    local ok, res = pcall(function() return id and e:GetPlayerLog(id) end) -- not in rsg-anticheat before 1.6.0
+    if not ok or not res then return fail('err_generic') end
+    return { ok = true, name = res.name, rows = res.rows }
+end)
+
+Admin.reg('anticheatShot', 'anticheat', function(_, id)
+    local e = ac()
+    if not e then return fail('err_no_anticheat') end
+    id = Admin.int(id, 1, 4294967295)
+    local ok, picture = pcall(function() return id and e:GetShot(id) end)
+    if not ok or type(picture) ~= 'string' then return fail('err_generic') end
+    return { ok = true, picture = picture }
+end)

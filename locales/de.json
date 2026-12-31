@@ -548,5 +548,16 @@
   "pvp_info": "Gilt für den ganzen Server, auch für Spieler, die später beitreten. Solange es aus ist, können Spieler sich nicht gegenseitig verletzen. Auch der Elektroschocker der Polizei wirkt dann nicht auf Spieler.",
   "pvp_turn_on": "PVP einschalten",
   "pvp_turn_off": "PVP ausschalten",
-  "prop_arcade": "Spielhallen"
+  "prop_arcade": "Spielhallen",
+  "ac_log_only": "Nur protokollieren",
+  "ac_log_only_info": "Niemand wird gekickt oder gebannt. \"Würde\" zeigt, was passiert wäre. Ausschalten in rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Frühere Erkennungen",
+  "ac_shot": "Screenshot",
+  "ac_shot_note": "Vom Spiel des Spielers selbst erstellt: Ein Cheat kann es blockieren oder fälschen. Entscheide nie allein nach dem Bild.",
+  "ac_a_flag": "erkannt",
+  "ac_a_kick": "gekickt",
+  "ac_a_ban": "gebannt",
+  "ac_a_would_kick": "würde kicken",
+  "ac_a_would_ban": "würde bannen",
+  "close": "Schließen"
 }

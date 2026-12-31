@@ -548,5 +548,16 @@
   "pvp_info": "Pentru tot serverul, inclusiv pentru jucătorii care intră mai târziu. Cât timp este oprit, jucătorii nu se pot răni între ei. Nici pistolul cu electroșocuri al poliției nu funcționează atunci pe jucători.",
   "pvp_turn_on": "Pornește PVP",
   "pvp_turn_off": "Oprește PVP",
-  "prop_arcade": "Săli de jocuri"
+  "prop_arcade": "Săli de jocuri",
+  "ac_log_only": "Doar înregistrare",
+  "ac_log_only_info": "Nimeni nu este dat afară sau banat. \"Ar fi\" arată ce s-ar fi întâmplat. Se oprește în rsg-anticheat (Config.LogOnly).",
+  "ac_past": "Detectări anterioare",
+  "ac_shot": "Captură de ecran",
+  "ac_shot_note": "Făcută de jocul jucătorului: un cheat o poate bloca sau falsifica. Nu decide niciodată doar pe baza imaginii.",
+  "ac_a_flag": "detectat",
+  "ac_a_kick": "dat afară",
+  "ac_a_ban": "banat",
+  "ac_a_would_kick": "ar fi dat afară",
+  "ac_a_would_ban": "ar fi banat",
+  "close": "Închide"
 }
